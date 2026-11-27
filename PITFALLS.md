@@ -1,6 +1,6 @@
 # 踩过的坑
 
-> 150 条修正过的具体 bug 与设计决定，编号保持稳定（代码注释里会写「见坑 27」）。
+> 151 条修正过的具体 bug 与设计决定，编号保持稳定（代码注释里会写「见坑 27」）。
 > 改渲染 / 布局 / 解析 / 工作台之前，按关键词扫一眼——每条都对应一次真实的、通常不报错的故障。
 
 1. 渲染器忘了累加 translate → 所有子元素叠在 (0,0)。已修，别再犯。
@@ -154,3 +154,4 @@
 148. `files` 是**白名单**：顶层 `.npmignore` 排除不掉 `files` 已经收进来的路径（`docs/screenshots` 写进 .npmignore 后，`npm pack` 里照样在）。要收窄就把 `files` 写成更细的 glob（`docs/*.md`）。发布内容只能用 `npm pack --dry-run` 验证，读 package.json 猜不出来。
 149. skill 里写的命令必须是**消费者手上真的有的那条**：`npx designmockdown`（包里带 bin），仓库内的 `node src/cli.ts` 只能作为一句换算说明附在后面。反过来的错更隐蔽——用 `node src/cli.ts` 写满全篇，读者在自己的项目里一条都跑不了。同理，skill 里只有 `REFERENCE.md` 用同目录相对路径，`docs/*` 一律说明「装包在 `node_modules/designmockdown/docs/`，本仓库在 `docs/`」。
 150. `dmd` 是 `designmockdown` 的 bin 别名（`package.json` 两个键指向同一个 `dist/lib/cli.js`），但文档里**只能写 `npx designmockdown`**：npm registry 上另有一个 `dmd` 包（jsdoc 模板），项目里没装时 `npx dmd` 会去拉那一个，报的错和本工具毫无关系。别名只在使用方装好包之后成立。
+151. 测试里不能出现绝对路径（比如 `W:/AI/design-fast/examples`）。本地 Windows 上是绿的，GitHub CI 的 ubuntu-latest 上同一条测试直接红：那个路径不存在 → 资源加载失败 → 连带 golden 哈希也变。要从模块位置算：`fileURLToPath(new URL('../examples/', import.meta.url))`，这样 Linux / macOS 上同样成立。

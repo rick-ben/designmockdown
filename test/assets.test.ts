@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from '../src/core/parser.ts'
 import { resolve } from '../src/core/resolver.ts'
 import { renderSvg } from '../src/render/svg.ts'
@@ -10,8 +11,10 @@ import { loadAsset, looksLikeAsset, clearAssetCache } from '../src/render/assets
 import { hasIcon, iconCount, iconSvg } from '../src/components/icons.ts'
 
 const EXAMPLES = new URL('../examples/', import.meta.url)
+// loadAsset needs a real directory, not a URL: CI runs on Linux, so no 'W:/...' literal may survive
+const EXAMPLES_DIR = fileURLToPath(EXAMPLES)
 
-function render(source: string, baseDir = 'W:/AI/design-fast/examples'): string {
+function render(source: string, baseDir = EXAMPLES_DIR): string {
   const page = parse(source, 'test.dm')
   const { theme, canvas } = resolve(page)
   return renderSvg(page, theme, canvas, { baseDir })
@@ -46,7 +49,7 @@ test('unknown icon falls back instead of vanishing', () => {
 
 test('local png is embedded as a base64 data URI', () => {
   clearAssetCache()
-  const asset = loadAsset('./assets/avatar.png', 'W:/AI/design-fast/examples')
+  const asset = loadAsset('./assets/avatar.png', EXAMPLES_DIR)
   assert.ok(asset, 'avatar.png should load')
   assert.equal(asset!.kind, 'raster')
   assert.match(asset!.href, /^data:image\/png;base64,/, 'must be a self-contained data URI')
@@ -58,7 +61,7 @@ test('local png is embedded as a base64 data URI', () => {
 
 test('local svg is inlined so it can follow the theme color', () => {
   clearAssetCache()
-  const asset = loadAsset('./assets/logo.svg', 'W:/AI/design-fast/examples')
+  const asset = loadAsset('./assets/logo.svg', EXAMPLES_DIR)
   assert.ok(asset)
   assert.equal(asset!.kind, 'svg')
   assert.ok(asset!.body, 'an SVG must return its content without the outer tag')
@@ -68,7 +71,7 @@ test('local svg is inlined so it can follow the theme color', () => {
 
 test('missing file is reported, not silently dropped', () => {
   clearAssetCache()
-  assert.equal(loadAsset('./assets/nope.png', 'W:/AI/design-fast/examples'), undefined)
+  assert.equal(loadAsset('./assets/nope.png', EXAMPLES_DIR), undefined)
   const svg = render('@page Page\n\n@image {src=./assets/nope.png, w=100, h=100}')
   assert.ok(svg.includes('image missing'), 'a missing file must be drawn')
 })
@@ -133,7 +136,7 @@ test('the assets example renders end to end', () => {
   const source = readFileSync(new URL('../examples/assets.dm', import.meta.url), 'utf8')
   const page = parse(source, 'assets.dm')
   const { theme, canvas, warnings } = resolve(page)
-  const svg = renderSvg(page, theme, canvas, { baseDir: 'W:/AI/design-fast/examples' })
+  const svg = renderSvg(page, theme, canvas, { baseDir: EXAMPLES_DIR })
   assert.equal(warnings.length, 0, warnings.join('; '))
   assert.ok(svg.includes('data:image/png;base64,'), 'the local image should be inlined')
   assert.ok(svg.includes('M8 16a2'), 'the bootstrap icon should be inlined')
