@@ -66,10 +66,11 @@ examples/      示例源码（同时是测试用例）
 test/          node --test，按模块一个文件
 editors/vscode 编辑器扩展（语法 + 片段 + LSP 客户端）
 tools/         bench / golden / shots / audit-svg
+PITFALLS.md    150 条踩过的坑（改核心代码前扫一眼）
 skills/        给 LLM / agent 的 skill（SKILL.md 手写 + REFERENCE.md 生成）
 ```
 
-架构细节与踩过的坑在 [AGENTS.md](AGENTS.md)——改核心代码前先读那一节，能省下几个小时。
+架构与协作约定在 [AGENTS.md](AGENTS.md)；具体到「这么写会静默坏掉」的 150 条记录在 [PITFALLS.md](PITFALLS.md)——改渲染、布局、解析、工作台之前先扫一遍，能省下几个小时。
 
 ## PR
 

@@ -12,6 +12,7 @@ const DOC_FILES = [
   'README.md',
   'CONTRIBUTING.md',
   'AGENTS.md',
+  'PITFALLS.md',
   ...readdirSync('docs')
     .filter((f) => f.endsWith('.md'))
     .map((f) => `docs/${f}`),

@@ -113,7 +113,7 @@ npm run shots                  # 重新生成示例截图
 
 渲染输出的每个字节都被 `golden/hashes.json` 钉住，重构若「顺手」改了布局，测试会指出是哪一页、从哪个哈希变成哪个。
 
-开发约定、架构与踩过的坑见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [AGENTS.md](AGENTS.md)。
+开发约定与架构见 [AGENTS.md](AGENTS.md)，踩过的坑在 [PITFALLS.md](PITFALLS.md)，参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 状态
 
