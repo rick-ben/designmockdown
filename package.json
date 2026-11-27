@@ -15,6 +15,14 @@
   "type": "module",
   "license": "MIT",
   "author": "NearWork",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rick-ben/designmockdown.git"
+  },
+  "homepage": "https://github.com/rick-ben/designmockdown#readme",
+  "bugs": {
+    "url": "https://github.com/rick-ben/designmockdown/issues"
+  },
   "bin": {
     "designmockdown": "./dist/lib/cli.js",
     "dmd": "./dist/lib/cli.js"

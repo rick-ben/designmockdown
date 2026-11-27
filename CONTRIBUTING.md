@@ -90,13 +90,11 @@ npm publish                     # prepublishOnly 会再跑一遍上面这些
 
 包名 `designmockdown`，插件包用 `designmockdown-plugin-*` 命名。
 
-发布前还有三件手工确认的事（脚本查不出来）：
+发布前还有两件手工确认的事（脚本查不出来）：
 
-1. `package.json` 里 `repository` / `homepage` / `bugs` 填真实地址——npm 页面的链接、
-   README 里的相对图片都靠它，空着就都是断的；
-2. README 首屏那句「包还没发布到 npm，目前从源码运行」换成 `npx designmockdown`，
+1. README 首屏那句「包还没发布到 npm，目前从源码运行」换成 `npx designmockdown`，
    否则首页在发布当天就变成假话；
-3. `npm pack --dry-run` 看一眼内容：`skills/` 必须在里面（消费者靠 `npx designmockdown skill install`
+2. `npm pack --dry-run` 看一眼内容：`skills/` 必须在里面（消费者靠 `npx designmockdown skill install`
    拿到 skill），`docs/screenshots` 不该在里面（npm 页面渲染不了，只给 GitHub 看）。
 
 发布后从消费者视角验证一次：
