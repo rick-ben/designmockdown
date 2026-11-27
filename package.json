@@ -58,7 +58,7 @@
     "export": "node src/cli.ts export",
     "preview": "node src/cli.ts preview",
     "schema": "node src/cli.ts schema",
-    "prepublishOnly": "node src/cli.ts docs --check && npm run build && npm run app:build",
+    "prepublishOnly": "node src/cli.ts docs --check && npm run typecheck && npm run build && npm test && npm run app:build",
     "docs": "node src/cli.ts docs",
     "skill:install": "node src/cli.ts skill install --link"
   },

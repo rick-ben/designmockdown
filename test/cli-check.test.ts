@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -180,5 +180,19 @@ test('--version prints the version npm installed, wherever it is called from', (
     const r = run(args)
     assert.equal(r.code, 0, r.out)
     assert.equal(r.out.trim(), pkg.version, `designmockdown ${args.join(' ')}`)
+  }
+})
+
+test('docs --check looks at the package, not at the current directory', () => {
+  // Consumers run this from their own project, where no docs/ exists. Resolving against cwd made the
+  // shipped reference look stale — and 'fixing' it would have written a docs/ into their repo.
+  const dir = tmp()
+  try {
+    const r = run(['docs', '--check'], dir)
+    assert.equal(r.code, 0, r.out)
+    assert.match(r.out, /is up to date/)
+    assert.equal(existsSync(join(dir, 'docs')), false, 'must not create docs/ in the caller directory')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })

@@ -48,6 +48,23 @@ test('every relative link in the docs points at a file that exists', () => {
   assert.deepEqual(broken.sort(), [])
 })
 
+test('absolute links back into this repository point at files that exist', () => {
+  // Screenshots and the LICENSE badge are absolute so they render on the npm page too, where README is
+  // served from the tarball and the screenshots are deliberately absent. Absolute links escape the
+  // relative check above, so they are resolved back to local paths here — otherwise a moved file
+  // would only show up as a broken image on npm.
+  const SELF = /^https:\/\/(?:raw\.githubusercontent\.com\/rick-ben\/designmockdown|github\.com\/rick-ben\/designmockdown\/(?:blob|raw))\/main\/(.+)$/
+  const missing: string[] = []
+  for (const file of DOC_FILES) {
+    for (const raw of targets(readFileSync(file, 'utf8'))) {
+      const m = SELF.exec(raw)
+      if (!m) continue
+      if (!existsSync(m[1].split('#')[0])) missing.push(`${file} → ${raw}`)
+    }
+  }
+  assert.deepEqual(missing.sort(), [])
+})
+
 test('the tutorial index links every chapter it claims to have', () => {
   const index = readFileSync('docs/README.md', 'utf8')
   for (const chapter of ['getting-started', 'language', 'layout', 'data', 'workbench', 'export', 'plugins']) {

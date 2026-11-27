@@ -680,21 +680,25 @@ function cmdSchema(opts: Record<string, string | boolean>): void {
  * has.
  */
 function cmdDocs(opts: Record<string, string | boolean>): void {
+  // Package-relative, like `skill` does: an installed copy has to check its own files instead of
+  // creating a docs/ in whatever directory the consumer happened to be standing in
+  const root = packageRootOf(import.meta.url)
   const targets = [
     { path: REFERENCE_PATH, render: renderReference },
     { path: SKILL_REFERENCE_PATH, render: renderSkillReference },
   ]
   const stale: string[] = []
   for (const target of targets) {
+    const file = pathJoin(root, target.path)
     const next = target.render()
-    const existing = existsSync(target.path) ? readFileSync(target.path, 'utf8') : null
+    const existing = existsSync(file) ? readFileSync(file, 'utf8') : null
     if (opts.check === true) {
       if (existing === next) process.stdout.write(`${target.path} is up to date\n`)
       else stale.push(target.path)
       continue
     }
-    mkdirSync(dirname(target.path), { recursive: true })
-    writeFileSync(target.path, next, 'utf8')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, next, 'utf8')
     process.stdout.write(`wrote ${target.path} (${next.split('\n').length} lines)\n`)
   }
   if (stale.length > 0) {

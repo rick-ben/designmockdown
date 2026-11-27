@@ -3,11 +3,11 @@
 > 用纯文本写 UI 设计稿，渲染成 SVG / HTML / DOM / React。
 > 像 Markdown 一样简单，像设计工具一样准确。
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](package.json)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rick-ben/designmockdown/blob/main/LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](https://github.com/rick-ben/designmockdown/blob/main/package.json)
 
 <p align="center">
-  <img src="docs/screenshots/shop.png" width="300" alt="咖啡商城首页">
+  <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="300" alt="咖啡商城首页">
 </p>
 
 <p align="center"><sub>这张图是 72 行文本渲染出来的——没有手写 SVG，也没有导出设计工具的画板。</sub></p>
@@ -48,12 +48,14 @@ DesignMockdown 把设计稿变成**纯文本**——可以 diff、可以 review�
 ## 30 秒跑起来
 
 ```bash
-npm install          # 只有构建画布前端用到的几个包
-npm run app:build    # 构建画布到 dist/app（preview / workbench 需要）
-node src/cli.ts preview examples/login.dm
+npx designmockdown playground         # 浏览器打开，自带示例，不写任何文件
+npx designmockdown preview my.dm      # 改文件，页面自动刷新
+npx designmockdown workbench my.dm    # 画布上拖拽、改尺寸、看间距
 ```
 
-包还没发布到 npm，目前从源码运行。完整步骤见 [docs/getting-started.md](docs/getting-started.md)。
+一次性调用就写 `npx designmockdown`；装到本地（`npm i -D designmockdown`）之后可以用 `dmd`。
+从源码跑：`npm install && npm run app:build && node src/cli.ts preview examples/login.dm`。
+完整步骤见 [docs/getting-started.md](docs/getting-started.md)。
 
 ## 能做什么
 
@@ -74,11 +76,11 @@ node src/cli.ts preview examples/login.dm
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="docs/screenshots/login.png" width="220" alt="登录"> | <img src="docs/screenshots/shop.png" width="220" alt="电商首页"> | <img src="docs/screenshots/detail.png" width="220" alt="商品详情"> |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/login.png" width="220" alt="登录"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="220" alt="电商首页"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/detail.png" width="220" alt="商品详情"> |
 | **登录 · 手机**<br>`@input` 的 append 插槽、居中品牌区 | **电商首页 · 手机**<br>`@grid` 双列卡片、`@stack` + `pin` 角标 | **商品详情 · 手机**<br>`pin=bottom` 操作条、`@stepper` |
-| <img src="docs/screenshots/dashboard.png" width="220" alt="数据看板"> | <img src="docs/screenshots/settings.png" width="220" alt="设置"> | <img src="docs/screenshots/form.png" width="220" alt="表单"> |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/dashboard.png" width="220" alt="数据看板"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/settings.png" width="220" alt="设置"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/form.png" width="220" alt="表单"> |
 | **数据看板 · 桌面**<br>`@sidebar` 分栏、`@stat`、图表 + 表格 | **设置页 · 手机**<br>`@list` 列表卡、`@switch` 开关态 | **表单 · 平板**<br>560 居中卡片、`@segmented` |
-| <img src="docs/screenshots/schedule.png" width="220" alt="日程"> | <img src="docs/screenshots/states.png" width="220" alt="状态与反馈"> | <img src="docs/screenshots/flow.png" width="220" alt="多页流程"> |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/schedule.png" width="220" alt="日程"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/states.png" width="220" alt="状态与反馈"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/flow.png" width="220" alt="多页流程"> |
 | **日程 · 手机**<br>`@calendar` 整月、`@timeline` | **状态与反馈 · 桌面**<br>骨架屏 / 空态 / toast | **多页原型**<br>三页用 `goto:` 串起来 |
 
 ## 文档
@@ -113,7 +115,7 @@ npm run shots                  # 重新生成示例截图
 
 渲染输出的每个字节都被 `golden/hashes.json` 钉住，重构若「顺手」改了布局，测试会指出是哪一页、从哪个哈希变成哪个。
 
-开发约定与架构见 [AGENTS.md](AGENTS.md)，踩过的坑在 [PITFALLS.md](PITFALLS.md)，参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+开发约定与架构见 [AGENTS.md](https://github.com/rick-ben/designmockdown/blob/main/AGENTS.md)，踩过的坑在 [PITFALLS.md](https://github.com/rick-ben/designmockdown/blob/main/PITFALLS.md)，参与方式见 [CONTRIBUTING.md](https://github.com/rick-ben/designmockdown/blob/main/CONTRIBUTING.md)。
 
 ## 状态
 
@@ -122,4 +124,4 @@ npm run shots                  # 重新生成示例截图
 
 ## License
 
-[MIT](LICENSE) © 2026 NearWork
+[MIT](https://github.com/rick-ben/designmockdown/blob/main/LICENSE) © 2026 NearWork

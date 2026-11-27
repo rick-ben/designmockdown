@@ -7,14 +7,21 @@
 
 ## 1. 跑起来
 
-`designmockdown` 还没有发布到 npm，从源码跑：
+从 npm 跑，不用装任何东西：
+
+```bash
+npx designmockdown playground          # 浏览器打开，自带示例，不写文件
+npx designmockdown preview hello.dm    # 预览你自己的文件（下面第 2 步）
+```
+
+想改源码，或要跑本仓库的测试：
 
 ```bash
 npm install          # 画布前端的构建依赖 + 两张静态资产（图标库、编辑器），渲染管线不用它们
 npm run app:build    # 把画布前端构建到 dist/app
 ```
 
-`app:build` 只有 `preview` / `workbench` / `playground` 需要它（它们共用同一张 React 画布）。
+`app:build` 只有从源码跑时才需要——npm 包里已经带着 `dist/app`。它就是 `preview` / `workbench` / `playground` 共用的那张 React 画布。
 `check`、`fmt`、`export`、`docs` 是纯渲染，不依赖这一步；没构建时打开工作台会看到一句提示，不会白屏。
 
 ## 2. 第一个文件
