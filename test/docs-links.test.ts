@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path'
 
 const DOC_FILES = [
   'README.md',
+  'README.zh-CN.md',
   'CONTRIBUTING.md',
   'AGENTS.md',
   'PITFALLS.md',
@@ -76,11 +77,20 @@ test('the tutorial index links every chapter it claims to have', () => {
   }
 })
 
-test('the README stays a front page, not a manual', () => {
-  const readme = readFileSync('README.md', 'utf8')
-  // The old README grew to ~500 lines and duplicated the language spec; the tutorial now owns that
-  assert.ok(readme.split(/\r?\n/).length < 200, 'README should stay under 200 lines')
-  for (const section of ['30 秒跑起来', '文档', 'License']) {
-    assert.ok(readme.includes(section), `README should keep the "${section}" section`)
+test('both READMEs stay front pages, not manuals', () => {
+  // README.md is the English front page (and the one npm renders); the Chinese one keeps the same
+  // shape. The old README grew to ~500 lines and duplicated the language spec - the tutorial owns that
+  const pages = [
+    { file: 'README.md', sections: ['Quick start', 'Docs', 'License'], other: 'README.zh-CN.md' },
+    { file: 'README.zh-CN.md', sections: ['30 秒跑起来', '文档', 'License'], other: 'README.md' },
+  ]
+  for (const page of pages) {
+    const text = readFileSync(page.file, 'utf8')
+    assert.ok(text.split(/\r?\n/).length < 200, `${page.file} should stay under 200 lines`)
+    for (const section of page.sections) {
+      assert.ok(text.includes(section), `${page.file} should keep the "${section}" section`)
+    }
+    // Reaching the other language relies on this link: npm only renders README.md
+    assert.ok(text.includes(`(${page.other})`), `${page.file} should point at ${page.other}`)
   }
 })

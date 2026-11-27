@@ -1,126 +1,130 @@
 # DesignMockdown
 
-> 用纯文本写 UI 设计稿，渲染成 SVG / HTML / DOM / React。
-> 像 Markdown 一样简单，像设计工具一样准确。
+**English** · [简体中文](README.zh-CN.md)
+
+> Write UI design mockups as plain text; render them to SVG / HTML / DOM / React.
+> As simple as Markdown, as precise as a design tool.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rick-ben/designmockdown/blob/main/LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](https://github.com/rick-ben/designmockdown/blob/main/package.json)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="300" alt="咖啡商城首页">
+  <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="300" alt="Coffee shop home">
 </p>
 
-<p align="center"><sub>这张图是 72 行文本渲染出来的——没有手写 SVG，也没有导出设计工具的画板。</sub></p>
+<p align="center"><sub>That screenshot came out of 72 lines of text — no hand-written SVG, no exported design-tool board.</sub></p>
 
 ```designmockdown
-@page 登录页
+@page Sign in
 
-@section 品牌区
+@section Brand
 @box {p=64 24 32, align=center, gap=12}
   @avatar {w=64, h=64, bg=brand}
-  @text 欢迎回来 {size=xl, weight=700}
-  @text 登录以继续使用设计工作台 {size=sm, color=text2}
+  @text Welcome back {size=xl, weight=700}
+  @text Sign in to continue to the design workbench {size=sm, color=text2}
 
-@section 登录表单
+@section Form
 @box {gap=16}
-  @input 手机号 {ph=请输入手机号, icon=phone}
-    @button 获取验证码 {slot=append, size=sm, variant=secondary}
-  @input 验证码 {ph=6 位数字, icon=lock}
+  @input Phone number {ph=Enter your phone number, icon=phone}
+    @button Send code {slot=append, size=sm, variant=secondary}
+  @input Code {ph=6 digits, icon=lock}
   @row {justify=between}
-    @checkbox 记住我 {checked}
-    @text 忘记密码？ {size=sm, color=brand}
-  @button 登 录 {h=48, size=lg, w=full, disabled}
+    @checkbox Remember me {checked}
+    @text Forgot password? {size=sm, color=brand}
+  @button Sign in {h=48, size=lg, w=full, disabled}
 
-> 登录按钮在表单校验通过前保持禁用态
+> The submit button stays disabled until the form validates
 ```
 
-## 为什么
+## Why
 
-设计稿的现状：Figma 里拖控件、截图发群、评审靠口头、改一版丢一版。
-DesignMockdown 把设计稿变成**纯文本**——可以 diff、可以 review、可以进 git、可以让 LLM 直接生成。
+Today a design mockup lives in Figma: drag some boxes, screenshot it into a chat, review it out loud, lose the previous version.
+DesignMockdown turns the mockup into **plain text** — it diffs, it reviews, it commits, and an LLM can write it directly.
 
-| 指标 | 目标 |
+| | |
 | --- | --- |
-| 简单 | 一行一个组件，缩进表示嵌套，不需要学 CSS |
-| 快 | 零运行时 JS 依赖（只有两张静态资产：图标库和编辑器），Node 原生跑，千行文档毫秒级出图 |
-| 确定 | 同样输入永远同样输出，没有随机、没有隐式魔法 |
+| **Simple** | One component per line, nesting by indentation, no CSS to learn |
+| **Fast** | Zero runtime JS dependencies (two static assets: an icon set and an editor), runs on plain Node, renders a thousand-line document in milliseconds |
+| **Deterministic** | Same input, same output — no randomness, no hidden magic |
 
-## 30 秒跑起来
+## Quick start
 
 ```bash
-npx designmockdown playground         # 浏览器打开，自带示例，不写任何文件
-npx designmockdown preview my.dm      # 改文件，页面自动刷新
-npx designmockdown workbench my.dm    # 画布上拖拽、改尺寸、看间距
+npx designmockdown playground         # opens in the browser with built-in examples, writes nothing
+npx designmockdown preview my.dm      # edit the file, the page refreshes
+npx designmockdown workbench my.dm    # drag, resize, inspect spacing on a canvas
 ```
 
-一次性调用就写 `npx designmockdown`；装到本地（`npm i -D designmockdown`）之后可以用 `dmd`。
-从源码跑：`npm install && npm run app:build && node src/cli.ts preview examples/login.dm`。
-完整步骤见 [docs/getting-started.md](docs/getting-started.md)。
+Use `npx designmockdown` for one-off calls; after `npm i -D designmockdown` the shorter `dmd` works too.
+To run from source: `npm install && npm run app:build && node src/cli.ts preview examples/login.dm`.
+Full walkthrough in [docs/getting-started.md](docs/getting-started.md).
 
-## 能做什么
+## What it does
 
-- **写设计稿**：行即组件、缩进即结构、插槽、批注、表格 → [language.md](docs/language.md)
-- **摆位置**：`@row` / `@col` / `@grid` + `pin` 相对锚定 + 令牌主题 → [layout.md](docs/layout.md)
-- **接数据**：`{插值}`、表达式、`@if` / `@for`、`@state`、`@anim` → [data.md](docs/data.md)
-- **多页原型**：一个文件多页，`onclick=goto:页面名` 串起来，画布上画成连线 → [language.md](docs/language.md#6-多页原型)
-- **画布编辑**：workbench 里拖拽排版、改尺寸圆角、间距标注、协同评审 → [workbench.md](docs/workbench.md)
-- **四个出口**：SVG（像素确定）/ HTML / 语义 DOM / React 组件，另有 PNG / PDF → [export.md](docs/export.md)
-- **可扩展**：`@define` 组合现有组件，TS 插件注册新组件（校验 / 布局 / 三个后端全接通） → [plugins.md](docs/plugins.md)
-- **给 agent 用**：`skills/designmockdown/` 是可直接安装的 skill（NearWork 优先），
-  组件契约另有 `node src/cli.ts schema`，示例全部可执行 → [skills/designmockdown/SKILL.md](skills/designmockdown/SKILL.md)
+- **Write mockups**: a line is a component, indentation is structure, plus slots, callouts and tables → [language.md](docs/language.md)
+- **Place things**: `@row` / `@col` / `@grid` + relative `pin` anchoring + token themes → [layout.md](docs/layout.md)
+- **Bind data**: `{interpolation}`, expressions, `@if` / `@for`, `@state`, `@anim` → [data.md](docs/data.md)
+- **Multi-page prototypes**: several pages per file, wired with `onclick=goto:page-name` and drawn as connections on the canvas → [language.md](docs/language.md)
+- **Canvas editing**: drag, resize and round corners in the workbench, measure gaps, review together → [workbench.md](docs/workbench.md)
+- **Four outputs**: SVG (pixel-exact) / HTML / semantic DOM / React components, plus PNG / PDF → [export.md](docs/export.md)
+- **Extensible**: compose existing components with `@define`, register new ones from a TS plugin (validation, layout and all three backends) → [plugins.md](docs/plugins.md)
+- **Agent-ready**: `skills/designmockdown/` is a ready-to-install skill (NearWork first), the component contract is also available as `node src/cli.ts schema`, and every example runs → [skills/designmockdown/SKILL.md](skills/designmockdown/SKILL.md)
 
-## 示例
+> The tutorial set under `docs/` is currently written in Chinese; the generated reference tables
+> ([docs/reference.md](docs/reference.md)) are the language-agnostic part.
 
-九个示例都在 playground 里（`node src/cli.ts playground`），源码内嵌，装到任何目录都能跑。
-下面每一张图都由 `npm run shots` 用这套语言自己渲染出来：改一行源码，图就跟着变。
+## Examples
+
+All nine examples are embedded in the playground (`node src/cli.ts playground`), so it runs from any directory.
+Every image below was rendered by `npm run shots` with this language — change a line of source and the picture follows.
 
 | | | |
 |:--:|:--:|:--:|
-| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/login.png" width="220" alt="登录"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="220" alt="电商首页"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/detail.png" width="220" alt="商品详情"> |
-| **登录 · 手机**<br>`@input` 的 append 插槽、居中品牌区 | **电商首页 · 手机**<br>`@grid` 双列卡片、`@stack` + `pin` 角标 | **商品详情 · 手机**<br>`pin=bottom` 操作条、`@stepper` |
-| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/dashboard.png" width="220" alt="数据看板"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/settings.png" width="220" alt="设置"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/form.png" width="220" alt="表单"> |
-| **数据看板 · 桌面**<br>`@sidebar` 分栏、`@stat`、图表 + 表格 | **设置页 · 手机**<br>`@list` 列表卡、`@switch` 开关态 | **表单 · 平板**<br>560 居中卡片、`@segmented` |
-| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/schedule.png" width="220" alt="日程"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/states.png" width="220" alt="状态与反馈"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/flow.png" width="220" alt="多页流程"> |
-| **日程 · 手机**<br>`@calendar` 整月、`@timeline` | **状态与反馈 · 桌面**<br>骨架屏 / 空态 / toast | **多页原型**<br>三页用 `goto:` 串起来 |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/login.png" width="220" alt="Sign in"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/shop.png" width="220" alt="Shop home"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/detail.png" width="220" alt="Product detail"> |
+| **Sign in · phone**<br>`@input` append slot, centered brand block | **Shop home · phone**<br>two-column `@grid` cards, `@stack` + `pin` badge | **Product detail · phone**<br>`pin=bottom` action bar, `@stepper` |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/dashboard.png" width="220" alt="Dashboard"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/settings.png" width="220" alt="Settings"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/form.png" width="220" alt="Form"> |
+| **Dashboard · desktop**<br>`@sidebar` split, `@stat`, chart + table | **Settings · phone**<br>`@list` cards, `@switch` states | **Form · tablet**<br>560 centered card, `@segmented` |
+| <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/schedule.png" width="220" alt="Schedule"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/states.png" width="220" alt="States and feedback"> | <img src="https://raw.githubusercontent.com/rick-ben/designmockdown/main/docs/screenshots/flow.png" width="220" alt="Multi-page flow"> |
+| **Schedule · phone**<br>full-month `@calendar`, `@timeline` | **States · desktop**<br>skeletons / empty states / toast | **Multi-page prototype**<br>three pages wired with `goto:` |
 
-## 文档
+## Docs
 
-| 从哪开始 | 内容 |
+| Start here | What is inside |
 | --- | --- |
-| [docs/README.md](docs/README.md) | **教程目录**：按顺序读 = 从零到写出真实原型 |
-| [docs/reference.md](docs/reference.md) | 语言参考：属性、刻度、画布、令牌、组件全表（由代码生成） |
-| [docs/syntax.md](docs/syntax.md) | 语法规范：规则与语义、错误表、坐标约定 |
-| [docs/cheatsheet.md](docs/cheatsheet.md) | 一页纸速查 |
-| [docs/cli.md](docs/cli.md) | 命令行与退出码 |
-| [skills/designmockdown/](skills/designmockdown/) | 给 LLM / agent 的 skill：装进 NearWork 或任何读 `skills/` 的 agent |
+| [docs/README.md](docs/README.md) | **Tutorial index**: read in order and you go from zero to a real prototype |
+| [docs/reference.md](docs/reference.md) | Language reference: every attribute, scale, canvas, token and component (generated from code) |
+| [docs/syntax.md](docs/syntax.md) | Grammar and semantics, error table, coordinate conventions |
+| [docs/cheatsheet.md](docs/cheatsheet.md) | One-page cheat sheet |
+| [docs/cli.md](docs/cli.md) | Commands and exit codes |
+| [skills/designmockdown/](skills/designmockdown/) | The skill for an LLM / agent: installs into NearWork or any agent that reads `skills/` |
 
-## 编辑器
+## Editor
 
-`editors/vscode/` 是现成的 VS Code 扩展（TextMate 语法 + 22 个代码片段 + 极小的 LSP 客户端）。
+`editors/vscode/` is a working VS Code extension (TextMate grammar + 22 snippets + a tiny LSP client).
 
 ```bash
 code --extensionDevelopmentPath=./editors/vscode
 ```
 
-语言服务是独立命令（`designmockdown lsp`，stdio JSON-RPC 2.0），Neovim / Zed / Emacs 一视同仁。
+The language server is a plain command (`designmockdown lsp`, JSON-RPC 2.0 over stdio), so Neovim / Zed / Emacs get the same treatment.
 
-## 开发
+## Development
 
 ```bash
-npm run typecheck              # 类型检查（含画布前端）
-node --test test/*.test.ts     # 测试
-npm run app:build              # 构建画布前端
-npm run shots                  # 重新生成示例截图
+npm run typecheck              # type-check (canvas frontend included)
+node --test test/*.test.ts     # tests
+npm run app:build              # build the canvas frontend
+npm run shots                  # regenerate the example screenshots
 ```
 
-渲染输出的每个字节都被 `golden/hashes.json` 钉住，重构若「顺手」改了布局，测试会指出是哪一页、从哪个哈希变成哪个。
+Every byte of rendered output is pinned by `golden/hashes.json`: if a refactor "accidentally" moves the layout, the test names the page and both hashes.
 
-开发约定与架构见 [AGENTS.md](https://github.com/rick-ben/designmockdown/blob/main/AGENTS.md)，踩过的坑在 [PITFALLS.md](https://github.com/rick-ben/designmockdown/blob/main/PITFALLS.md)，参与方式见 [CONTRIBUTING.md](https://github.com/rick-ben/designmockdown/blob/main/CONTRIBUTING.md)。
+Conventions and architecture live in [AGENTS.md](https://github.com/rick-ben/designmockdown/blob/main/AGENTS.md), the hard-won lessons in [PITFALLS.md](https://github.com/rick-ben/designmockdown/blob/main/PITFALLS.md), how to contribute in [CONTRIBUTING.md](https://github.com/rick-ben/designmockdown/blob/main/CONTRIBUTING.md).
 
-## 状态
+## Status
 
-五层能力（L0–L5）全部交付，包括多页原型、数据绑定、三个渲染后端、设计工作台、实时协同与组件插件。
-细节和几个关键决策的理由见 [docs/roadmap.md](docs/roadmap.md)。
+Everything above is implemented and tested: multi-page prototypes, data binding, three rendering backends, the design workbench, live collaboration and component plugins.
+The layered roadmap behind it, and the reasoning for the key decisions, is in [docs/roadmap.md](docs/roadmap.md).
 
 ## License
 
