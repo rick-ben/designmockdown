@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # Coverage carries the floor (80% lines / 70% branches); golden hashes inside the suite guard
+      # rendering against accidental drift
+      - run: npm run test:coverage
+      # The examples are the language's living documentation: keep them valid and canonical
+      - run: node src/cli.ts check examples --quiet
+      - run: node src/cli.ts fmt examples --check
+      # The reference is generated from src/spec.ts + the registry; a stale copy is a lie about the language
+      - run: node src/cli.ts docs --check
+      - run: npm run bench
+      - run: npm run build
+      - run: node dist/lib/cli.js check examples/login.dm --quiet
+      - run: npm run app:build

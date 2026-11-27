@@ -1,0 +1,127 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DesignMockdown",
+  "scopeName": "source.designmockdown",
+  "fileTypes": ["dm"],
+  "patterns": [
+    { "include": "#front-matter" },
+    { "include": "#comment" },
+    { "include": "#annotation" },
+    { "include": "#page" },
+    { "include": "#section" },
+    { "include": "#directive" },
+    { "include": "#component" },
+    { "include": "#attributes" },
+    { "include": "#table" },
+    { "include": "#divider" },
+    { "include": "#inline" },
+    { "include": "#value" }
+  ],
+  "repository": {
+    "front-matter": {
+      "begin": "\\A---\\s*$",
+      "end": "^---\\s*$",
+      "name": "meta.frontmatter.designmockdown",
+      "patterns": [
+        {
+          "match": "^\\s*([A-Za-z][\\w-]*)\\s*:\\s*(.*)$",
+          "captures": {
+            "1": { "name": "support.type.property-name.designmockdown" },
+            "2": { "name": "string.unquoted.designmockdown" }
+          }
+        }
+      ]
+    },
+    "comment": {
+      "match": "^\\s*(?://|#).*$",
+      "name": "comment.line.double-slash.designmockdown"
+    },
+    "annotation": {
+      "match": "^\\s*>.*$",
+      "name": "comment.block.documentation.designmockdown"
+    },
+    "page": {
+      "match": "^\\s*@page\\s+([^\\s{\\n]+)",
+      "name": "meta.page.designmockdown",
+      "captures": {
+        "0": { "name": "keyword.control.page.designmockdown" },
+        "1": { "name": "entity.name.section.page.designmockdown" }
+      }
+    },
+    "section": {
+      "match": "^\\s*@section\\s+(.+?)\\s*$",
+      "name": "meta.section.designmockdown",
+      "captures": {
+        "0": { "name": "keyword.control.section.designmockdown" },
+        "1": { "name": "entity.name.section.designmockdown" }
+      }
+    },
+    "directive": {
+      "match": "^\\s*@(define|state|anim|if|for|theme)\\b",
+      "captures": {
+        "0": { "name": "keyword.control.directive.designmockdown" }
+      }
+    },
+    "component": {
+      "match": "^\\s*@([a-zA-Z][a-zA-Z0-9-]*)",
+      "name": "meta.component.designmockdown",
+      "captures": {
+        "0": { "name": "punctuation.definition.component.designmockdown" },
+        "1": { "name": "entity.name.tag.designmockdown" }
+      }
+    },
+    "attributes": {
+      "begin": "\\{",
+      "end": "\\}",
+      "name": "meta.attributes.designmockdown",
+      "patterns": [
+        {
+          "match": "([a-zA-Z_][\\w-]*)\\s*(=)",
+          "captures": {
+            "1": { "name": "support.type.property-name.designmockdown" },
+            "2": { "name": "keyword.operator.assignment.designmockdown" }
+          }
+        },
+        {
+          "match": "\\s+([a-zA-Z_][\\w-]*)\\b(?=\\s*(?:,|\\}))",
+          "captures": {
+            "1": { "name": "constant.language.flag.designmockdown" }
+          }
+        },
+        { "include": "#value" },
+        { "match": ",", "name": "punctuation.separator.comma.designmockdown" }
+      ]
+    },
+    "table": {
+      "match": "^\\s*\\|.*\\|\\s*$",
+      "name": "markup.other.table.designmockdown",
+      "patterns": [
+        { "match": "\\|", "name": "punctuation.separator.table.designmockdown" },
+        { "match": "\\b\\d+(?:\\.\\d+)?%?\\b", "name": "constant.numeric.designmockdown" }
+      ]
+    },
+    "divider": {
+      "match": "^\\s*---\\s*$",
+      "name": "meta.separator.designmockdown"
+    },
+    "inline": {
+      "patterns": [
+        { "match": "\\*\\*[^*\\n]+\\*\\*", "name": "markup.bold.designmockdown" },
+        { "match": "`[^`\\n]+`", "name": "markup.inline.raw.string.designmockdown" },
+        { "match": "\\*[^*\\n]+\\*", "name": "markup.italic.designmockdown" }
+      ]
+    },
+    "value": {
+      "patterns": [
+        { "match": "#[0-9A-Fa-f]{3,8}\\b", "name": "constant.other.color.rgb-value.designmockdown" },
+        { "match": "\\b\\d+(?:\\.\\d+)?(?:px|ms|s|%|em|rem)?\\b", "name": "constant.numeric.designmockdown" },
+        { "match": "\"[^\"\\n]*\"", "name": "string.quoted.double.designmockdown" },
+        { "match": "'[^'\\n]*'", "name": "string.quoted.single.designmockdown" },
+        { "match": "\\b(?:true|false)\\b", "name": "constant.language.boolean.designmockdown" },
+        { "match": "\\b(?:primary|secondary|ghost|danger|link)\\b", "name": "support.constant.variant.designmockdown" },
+        { "match": "\\b(?:xs|sm|md|base|lg|xl|xxl|xxxl)\\b", "name": "support.constant.size.designmockdown" },
+        { "match": "\\b(?:none|full)\\b", "name": "support.constant.rounded.designmockdown" }
+      ]
+    }
+  }
+}

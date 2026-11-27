@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+
+/**
+ * A broken link is the cheapest way for documentation to rot: nobody notices until a reader
+ * clicks it. The tutorial now spans a dozen files, so the links are checked instead of trusted.
+ */
+
+const DOC_FILES = [
+  'README.md',
+  'CONTRIBUTING.md',
+  'AGENTS.md',
+  ...readdirSync('docs')
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => `docs/${f}`),
+  // The skill is read by agents that cannot follow repository conventions: broken links hurt more
+  ...readdirSync('skills/designmockdown')
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => `skills/designmockdown/${f}`),
+]
+
+const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)\)/g
+const HTML_ATTR = /<(?:img|a)\s[^>]*(?:src|href)="([^"]+)"/g
+
+/** Fenced examples contain @box {bg=./x.png} and <img src="…"> that are not links we ship */
+function prose(text: string): string {
+  return text.replace(/```[\s\S]*?```/g, '')
+}
+
+function targets(text: string): string[] {
+  const body = prose(text)
+  return [...body.matchAll(MARKDOWN_LINK), ...body.matchAll(HTML_ATTR)].map((m) => m[1])
+}
+
+test('every relative link in the docs points at a file that exists', () => {
+  const broken: string[] = []
+  for (const file of DOC_FILES) {
+    for (const raw of targets(readFileSync(file, 'utf8'))) {
+      if (/^(https?:|mailto:|#)/.test(raw)) continue
+      const path = raw.split('#')[0]
+      if (path === '') continue
+      if (!existsSync(resolve(dirname(file), path))) broken.push(`${file} → ${raw}`)
+    }
+  }
+  assert.deepEqual(broken.sort(), [])
+})
+
+test('the tutorial index links every chapter it claims to have', () => {
+  const index = readFileSync('docs/README.md', 'utf8')
+  for (const chapter of ['getting-started', 'language', 'layout', 'data', 'workbench', 'export', 'plugins']) {
+    assert.ok(index.includes(`${chapter}.md`), `docs/README.md should link ${chapter}.md`)
+  }
+  // Reference material must stay reachable from the index too
+  for (const ref of ['reference.md', 'syntax.md', 'cheatsheet.md', 'cli.md']) {
+    assert.ok(index.includes(ref), `docs/README.md should link ${ref}`)
+  }
+})
+
+test('the README stays a front page, not a manual', () => {
+  const readme = readFileSync('README.md', 'utf8')
+  // The old README grew to ~500 lines and duplicated the language spec; the tutorial now owns that
+  assert.ok(readme.split(/\r?\n/).length < 200, 'README should stay under 200 lines')
+  for (const section of ['30 秒跑起来', '文档', 'License']) {
+    assert.ok(readme.includes(section), `README should keep the "${section}" section`)
+  }
+})

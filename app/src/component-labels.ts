@@ -1,0 +1,70 @@
+/**
+ * Readable names for the palette.
+ *
+ * The source keyword is what gets written into the file (`@card`), but a palette is read, not
+ * written: "卡片" is what people are looking for. Keys are the component names, and anything missing
+ * falls back to the raw name so a newly registered component still shows up.
+ */
+const LABELS: Record<string, string> = {
+  box: '盒子',
+  text: '文本',
+  row: '横排',
+  col: '竖排',
+  grid: '网格',
+  divider: '分割线',
+  spacer: '占位',
+  image: '图片',
+  icon: '图标',
+  svg: '矢量',
+  code: '代码',
+  quote: '引用',
+  scroll: '滚动区',
+  stack: '层叠',
+  sidebar: '侧栏',
+  form: '表单',
+  tabs: '标签页',
+  accordion: '折叠面板',
+  button: '按钮',
+  'icon-button': '图标按钮',
+  fab: '悬浮按钮',
+  input: '输入框',
+  textarea: '多行输入',
+  select: '下拉选择',
+  checkbox: '复选框',
+  radio: '单选框',
+  switch: '开关',
+  slider: '滑杆',
+  stepper: '步进器',
+  search: '搜索框',
+  segmented: '分段控件',
+  navbar: '顶部导航',
+  tabbar: '底部标签栏',
+  breadcrumb: '面包屑',
+  pagination: '分页',
+  menu: '菜单',
+  drawer: '抽屉',
+  steps: '步骤条',
+  card: '卡片',
+  stat: '数据块',
+  list: '列表',
+  table: '表格',
+  'chart-line': '折线图',
+  'chart-bar': '柱状图',
+  'chart-pie': '饼图',
+  progress: '进度条',
+  avatar: '头像',
+  badge: '徽标',
+  tag: '标签',
+  timeline: '时间线',
+  calendar: '日历',
+  toast: '轻提示',
+  modal: '对话框',
+  skeleton: '骨架屏',
+  empty: '空状态',
+  alert: '警告',
+  loading: '加载中',
+}
+
+export function componentLabel(name: string): string {
+  return LABELS[name] ?? name
+}

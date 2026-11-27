@@ -1,0 +1,23 @@
+# Runtime and build output
+node_modules/
+dist/
+# docs/ is the tutorial; only the generated screenshot set needs an explicit allow
+docs/*
+!docs/*.md
+!docs/screenshots/
+plan/
+*.tgz
+*.tsbuildinfo
+
+# Local agent state (skill links, MCP config)
+.lingxi/
+
+# Scratch space (see AGENTS.md: temp scripts go here)
+.run/
+.run-*.txt
+.run-*.json
+
+# OS noise
+.DS_Store
+Thumbs.db
+*.log

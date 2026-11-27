@@ -1,0 +1,112 @@
+{
+  "Page": {
+    "prefix": "@page",
+    "body": ["@page ${1:页面名}${2: {canvas=phone}}", "$0"],
+    "description": "开始新的一页（必须顶格）"
+  },
+  "Section": {
+    "prefix": "@section",
+    "body": ["@section ${1:区块标题}"],
+    "description": "页内分组，不占布局高度"
+  },
+  "Box": {
+    "prefix": "@box",
+    "body": ["@box {p=${1:24}, gap=${2:12}}", "  $0"],
+    "description": "容器：内边距 + 间距"
+  },
+  "Row": {
+    "prefix": "@row",
+    "body": ["@row {gap=${1:12}, align=${2:center}}", "  $0"],
+    "description": "横向排列"
+  },
+  "Column": {
+    "prefix": "@col",
+    "body": ["@col {gap=${1:8}, align=${2:stretch}}", "  $0"],
+    "description": "纵向排列"
+  },
+  "Card": {
+    "prefix": "@card",
+    "body": ["@card ${1:标题} {p=${2:20}, gap=${3:12}, rounded=${4:md}}", "  $0"],
+    "description": "卡片容器"
+  },
+  "Text": {
+    "prefix": "@text",
+    "body": ["@text ${1:文字} {size=${2:md}, color=${3:text2}}"],
+    "description": "一段文本"
+  },
+  "Button": {
+    "prefix": "@button",
+    "body": ["@button ${1:提交} {variant=${2:primary}${3:, onclick=goto:${4:页面名}}}"],
+    "description": "按钮，可带原型跳转"
+  },
+  "Input": {
+    "prefix": "@input",
+    "body": ["@input ${1:标签} {ph=${2:请输入}}"],
+    "description": "输入框"
+  },
+  "Icon": {
+    "prefix": "@icon",
+    "body": ["@icon {name=${1:bell}, size=${2:20}, color=${3:brand}}"],
+    "description": "bootstrap-icons 图标"
+  },
+  "Image": {
+    "prefix": "@image",
+    "body": ["@image {src=${1:./assets/pic.png}, w=${2:320}, h=${3:200}, rounded=${4:md}}"],
+    "description": "图片（路径相对 .dm 文件）"
+  },
+  "Table": {
+    "prefix": "@table",
+    "body": ["@table {id=${1:sales}}", "  | ${2:月份} | ${3:销量} | ${4:利润} |", "  | ${5:一月} | ${6:120} | ${7:40} |"],
+    "description": "表格，可用 id 给图表引用"
+  },
+  "BarChart": {
+    "prefix": "@chart-bar",
+    "body": ["@chart-bar {from=#${1:sales}, title=${2:季度走势}}"],
+    "description": "柱状图，引用表格数据"
+  },
+  "If": {
+    "prefix": "@if",
+    "body": ["@if {${1:user.active}}", "  $0"],
+    "description": "条件渲染"
+  },
+  "For": {
+    "prefix": "@for",
+    "body": ["@for ${1:item} in ${2:items}", "  @text {${1:item}.label}"],
+    "description": "循环渲染"
+  },
+  "Define": {
+    "prefix": "@define",
+    "body": ["@define ${1:stat-card}", "  @box {p=16, gap=8}", "    @text {{${2:label}}}", "    $0"],
+    "description": "自定义组件（占位符用双花括号）"
+  },
+  "State": {
+    "prefix": "@state",
+    "body": ["@state ${1:hover}", "  ${2:bg}=${3:surface-2}"],
+    "description": "交互状态变体"
+  },
+  "Anim": {
+    "prefix": "@anim",
+    "body": ["@anim ${1:slide-up}", "  duration: ${2:400ms}"],
+    "description": "入场动效（DOM / React 后端）"
+  },
+  "Theme": {
+    "prefix": "@theme",
+    "body": ["@theme", "  ${1:brand}: ${2:#4F6EF7}"],
+    "description": "覆写设计令牌"
+  },
+  "TableHidden": {
+    "prefix": "@table-hidden",
+    "body": ["@table {id=${1:sales}, hidden}", "  | ${2:月份} | ${3:销量} |", "  | ${4:一月} | ${5:120} |"],
+    "description": "隐藏的表格（仅供图表引用）"
+  },
+  "Annotation": {
+    "prefix": "note",
+    "body": ["> ${1:设计批注}"],
+    "description": "黄色便签批注"
+  },
+  "FrontMatter": {
+    "prefix": "front",
+    "body": ["---", "canvas: ${1:phone}", "theme: ${2:light}", "title: ${3:原型标题}", "---", "$0"],
+    "description": "文件头：画布 / 主题 / 标题"
+  }
+}

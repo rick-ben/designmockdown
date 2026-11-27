@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "file": "examples/app.dm",
+      "pages": [
+        "f2ff46e6e620dfdf",
+        "d3765998d20f9ed9",
+        "7e803abc26062603",
+        "0ceeb732e8e8b782"
+      ]
+    },
+    {
+      "file": "examples/assets.dm",
+      "pages": [
+        "ffd7b36e96aa935d"
+      ]
+    },
+    {
+      "file": "examples/dashboard.dm",
+      "pages": [
+        "8bd962a8e95c8e8e"
+      ]
+    },
+    {
+      "file": "examples/data.dm",
+      "pages": [
+        "cd2c0c1917771ff3"
+      ]
+    },
+    {
+      "file": "examples/layout.dm",
+      "pages": [
+        "ff63d7344bdb574f"
+      ]
+    },
+    {
+      "file": "examples/login.dm",
+      "pages": [
+        "03372b3abb023012"
+      ]
+    },
+    {
+      "file": "examples/recipe/detail.dm",
+      "pages": [
+        "3879c0d8708035af"
+      ]
+    },
+    {
+      "file": "examples/recipe/discover.dm",
+      "pages": [
+        "ce82b56b2bee3c73"
+      ]
+    },
+    {
+      "file": "examples/recipe/favorites.dm",
+      "pages": [
+        "acdd387943060065"
+      ]
+    },
+    {
+      "file": "examples/recipe/index.dm",
+      "pages": [
+        "a5a0d67b50853a1b"
+      ]
+    },
+    {
+      "file": "examples/recipe/profile.dm",
+      "pages": [
+        "40bd21a1bf2931ab"
+      ]
+    },
+    {
+      "file": "examples/recipe/steps.dm",
+      "pages": [
+        "b4609b4dd40ae126"
+      ]
+    },
+    {
+      "file": "examples/settings.dm",
+      "pages": [
+        "ac49c2dd1ea7fa0f"
+      ]
+    }
+  ]
+}

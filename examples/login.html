@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>登录页 · DesignMockdown</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+         background: #ECEFF4; display: flex; flex-direction: column; min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fff;
+           border-bottom: 1px solid #E2E6EE; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 14px; margin: 0; font-weight: 600; color: #1A1D29; }
+  header .meta { font-size: 12px; color: #6B7280; }
+  header .spacer { flex: 1; }
+  button { font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+           border: 1px solid #D1D5DB; background: #fff; color: #1A1D29; }
+  button:hover { background: #F3F4F6; }
+  button.on { background: #4F6EF7; border-color: #4F6EF7; color: #fff; }
+  main { flex: 1; display: grid; place-items: start center; padding: 24px; }
+  .stage { background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(16,24,40,.10); overflow: hidden; }
+  .stage svg { display: block; max-width: 100%; height: auto; }
+  .zoom { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>登录页</h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <div class="zoom">
+    <button id="zoom-out">−</button>
+    <span class="meta" id="zoom-label">100%</span>
+    <button id="zoom-in">+</button>
+    <button id="fit">适应</button>
+  </div>
+  <button id="theme">主题：light</button>
+</header>
+<main><div class="stage" id="stage"><svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" font-family="-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif"><title>登录页</title><defs><filter id="fab-shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.18"/></filter><filter id="seg-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.10"/></filter></defs><rect width="375" height="812" fill="#FFFFFF"/><g transform="translate(0,0)"><g><g><g></g><g><g><rect x="0" y="0" width="64" height="64" rx="9999" fill="#4F6EF7" stroke-width="0"/><g transform="translate(16,16) scale(1.3333333333333333)"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#FFFFFF" stroke-width="1.9"/></g></g><g><text x="0" y="16.72" font-size="20" font-weight="700" fill="#1A1D29" text-anchor="start">欢迎回来</text></g><g><text x="0" y="16.72" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">登录以继续使用设计工作台</text></g></g></g><g><g></g><g><g><rect x="0" y="0" width="375" height="44" rx="8" fill="#F7F8FC" stroke="#E5E7EB" stroke-width="0"/><g transform="translate(12,13.5) scale(0.7083333333333334)"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm5 18h.01" stroke="#9CA3AF" stroke-width="1.8"/></g><text x="37" y="26.68" font-size="13" font-weight="400" fill="#1A1D29" text-anchor="start">手机号</text><g><rect x="0" y="0" width="351" height="40" rx="8" fill="#EBEFFE" opacity="1"/><text x="145.5" y="24.32" font-size="12" font-weight="500" fill="#4F6EF7" text-anchor="start">获取验证码</text></g></g><g><rect x="0" y="60" width="375" height="44" rx="8" fill="#F7F8FC" stroke="#E5E7EB" stroke-width="0"/><g transform="translate(12,73.5) scale(0.7083333333333334)"><path d="M5 11h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4" stroke="#9CA3AF" stroke-width="1.8"/></g><text x="37" y="86.68" font-size="13" font-weight="400" fill="#1A1D29" text-anchor="start">验证码</text></g><g><g><rect x="0" y="2" width="18" height="18" rx="4" fill="#4F6EF7" stroke="#4F6EF7" stroke-width="0"/><g transform="translate(3.96,6.68) scale(0.4200000000000001)"><path d="M20 6 9 17l-5-5" stroke="#FFFFFF" stroke-width="3"/></g><text x="26" y="17.48" font-size="18" font-weight="400" fill="#1A1D29" text-anchor="start">记住我</text></g><g><text x="0" y="16.72" font-size="12" font-weight="400" fill="#4F6EF7" text-anchor="start">忘记密码？</text></g></g><g><rect x="0" y="158" width="375" height="48" rx="8" fill="#4F6EF7" opacity="1"/><text x="169.26" y="187.76" font-size="16" font-weight="500" fill="#FFFFFF" text-anchor="start">登 录</text></g><g><g><text x="0" y="16.72" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">还没有账号？</text></g><g><text x="0" y="16.72" font-size="12" font-weight="600" fill="#4F6EF7" text-anchor="start">立即注册</text></g></g></g></g><g><g></g><g><g><line x1="0" y1="16.5" x2="137.5" y2="16.5" stroke="#E5E7EB" stroke-width="1"/><line x1="237.5" y1="16.5" x2="375" y2="16.5" stroke="#E5E7EB" stroke-width="1"/><text x="187.5" y="21.54" font-size="14" font-weight="400" fill="#9CA3AF" text-anchor="middle">其他登录方式</text></g><g><g><rect x="0" y="0" width="44" height="44" rx="8" fill="none" stroke="#E5E7EB" stroke-width="1"/><g transform="translate(11,11) scale(0.9166666666666666)"><path d="M9 3C5.1 3 2 5.7 2 9c0 1.8.9 3.4 2.4 4.4L3.6 16l2.9-1.4c.8.2 1.6.4 2.5.4h.6M9 3c3.9 0 7 2.7 7 6 0 3.3-3.1 6-7 6h-.6m7-12c3.9 0 7 2.7 7 6 0 1.7-.8 3.2-2.1 4.3l.8 2.5-2.7-1.3c-.9.3-1.9.5-3 .5-3.9 0-7-2.7-7-6" stroke="#1A1D29" stroke-width="2"/></g></g><g><rect x="68" y="0" width="44" height="44" rx="8" fill="none" stroke="#E5E7EB" stroke-width="1"/><g transform="translate(79,11) scale(0.9166666666666666)"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm5 18h.01" stroke="#1A1D29" stroke-width="2"/></g></g><g><rect x="136" y="0" width="44" height="44" rx="8" fill="none" stroke="#E5E7EB" stroke-width="1"/><g transform="translate(147,11) scale(0.9166666666666666)"><path d="M3 7l9 6 9-6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="#1A1D29" stroke-width="2"/></g></g></g></g><g><rect x="0" y="117" width="375" height="38" rx="6" fill="#FEF7E0" stroke="#F0D98A" stroke-width="1"/><rect x="0" y="117" width="3" height="38" fill="#E8B93B"/><text x="14" y="137.2" font-size="12" font-weight="400" fill="#8A6D1F" text-anchor="start">登录按钮在表单校验通过前保持禁用态</text></g></g><g><g></g><g><g><text x="53.5" y="16.72" font-size="11" font-weight="400" fill="#9CA3AF" text-anchor="start">登录即代表同意《服务协议》与《隐私政策》</text></g></g></g></g></g></svg></div></main>
+<script>
+  const svg = document.querySelector('.stage svg');
+  const base = { w: svg.getAttribute('width'), h: svg.getAttribute('height') };
+  document.getElementById('meta').textContent = base.w + ' × ' + base.h;
+  let zoom = 1;
+  const apply = () => {
+    svg.setAttribute('width', base.w * zoom);
+    svg.setAttribute('height', base.h * zoom);
+    document.getElementById('zoom-label').textContent = Math.round(zoom * 100) + '%';
+  };
+  document.getElementById('zoom-in').onclick = () => { zoom = Math.min(4, zoom * 1.2); apply(); };
+  document.getElementById('zoom-out').onclick = () => { zoom = Math.max(0.2, zoom / 1.2); apply(); };
+  document.getElementById('fit').onclick = () => {
+    const avail = main.clientWidth - 48;
+    zoom = Math.min(1, avail / base.w);
+    apply();
+  };
+  window.addEventListener('resize', () => { if (zoom < 1) apply(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "name": "designmockdown",
+  "displayName": "DesignMockdown",
+  "description": "Syntax highlighting, snippets, diagnostics and completion for DesignMockdown",
+  "version": "0.2.0",
+  "publisher": "nearwork",
+  "license": "MIT",
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:designmockdown"],
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Snippets", "Linters"],
+  "keywords": ["designmockdown", "design", "ui", "dsl"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "designmockdown",
+        "aliases": ["DesignMockdown", "designmockdown"],
+        "extensions": [".dm"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "designmockdown",
+        "scopeName": "source.designmockdown",
+        "path": "./syntaxes/designmockdown.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "designmockdown",
+        "path": "./snippets/designmockdown.json"
+      }
+    ],
+    "configuration": {
+      "title": "DesignMockdown",
+      "properties": {
+        "designmockdown.lspCommand": {
+          "type": "string",
+          "default": "designmockdown lsp",
+          "description": "Command used to start the language server. Requires a designmockdown install that can run `designmockdown lsp`."
+        }
+      }
+    }
+  }
+}

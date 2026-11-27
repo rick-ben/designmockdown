@@ -1,0 +1,22 @@
+{
+  "name": "designmockdown-plugin-rating",
+  "version": "0.1.0",
+  "description": "Five-star rating component for DesignMockdown",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "README.md"
+  ],
+  "keywords": [
+    "designmockdown",
+    "plugin",
+    "component",
+    "rating"
+  ],
+  "peerDependencies": {
+    "designmockdown": ">=0.2.0"
+  }
+}
