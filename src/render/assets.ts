@@ -99,14 +99,17 @@ export function loadAsset(src: string, baseDir: string): Asset | undefined {
 
 /** Strip the outer <svg> and return the viewBox plus the content */
 export function parseSvg(raw: string): { body: string; viewBox: string } | undefined {
-  const svgStart = raw.indexOf('<svg')
+  // A checkout gives the same file CRLF on Windows and LF elsewhere; the rendered bytes must not
+  // depend on which one the author happened to have (golden hashes are compared across platforms)
+  const text = raw.replace(/\r\n?/g, '\n')
+  const svgStart = text.indexOf('<svg')
   if (svgStart < 0) return undefined
-  const open = raw.indexOf('>', svgStart)
-  const close = raw.lastIndexOf('</svg>')
+  const open = text.indexOf('>', svgStart)
+  const close = text.lastIndexOf('</svg>')
   if (open < 0 || close < 0 || close < open) return undefined
-  const body = raw.slice(open + 1, close).trim()
+  const body = text.slice(open + 1, close).trim()
   if (body === '') return undefined
-  const vb = /viewBox="([^"]+)"/.exec(raw)
+  const vb = /viewBox="([^"]+)"/.exec(text)
   return { body, viewBox: vb?.[1] ?? '0 0 16 16' }
 }
 
