@@ -82,20 +82,17 @@ skills/        给 LLM / agent 的 skill（SKILL.md 手写 + REFERENCE.md 生成
 ## 发布
 
 ```bash
-node src/cli.ts docs --check    # 参考文档与 skill 的 REFERENCE.md 都必须是最新的
-npm run build                   # dist/lib（.js + .d.ts）
-npm run app:build               # dist/app：画布前端
-npm publish                     # prepublishOnly 会再跑一遍上面这些
+npm login --registry=https://registry.npmjs.org   # 只需一次
+npm publish                                        # prepublishOnly 跑 docs --check / typecheck / build / test / app:build
 ```
 
 包名 `designmockdown`，插件包用 `designmockdown-plugin-*` 命名。
 
-发布前还有两件手工确认的事（脚本查不出来）：
+`publishConfig.registry` 把发布固定到 npmjs —— 本机默认 registry 常被设成镜像，而镜像是只读的，
+直接 `npm publish` 只会得到 `ENEEDAUTH`。发布登录也要带 `--registry`，否则登的是镜像。
 
-1. README 首屏那句「包还没发布到 npm，目前从源码运行」换成 `npx designmockdown`，
-   否则首页在发布当天就变成假话；
-2. `npm pack --dry-run` 看一眼内容：`skills/` 必须在里面（消费者靠 `npx designmockdown skill install`
-   拿到 skill），`docs/screenshots` 不该在里面（npm 页面渲染不了，只给 GitHub 看）。
+`npm pack --dry-run` 可以随时看一眼内容：`skills/` 必须在里面（消费者靠 `npx designmockdown skill install`
+拿到 skill），`docs/screenshots` 不该在里面（npm 页面渲染不了，只给 GitHub 看）。
 
 发布后从消费者视角验证一次：
 

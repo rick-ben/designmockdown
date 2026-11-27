@@ -8,6 +8,7 @@ docs/*
 plan/
 *.tgz
 *.tsbuildinfo
+.npmrc
 
 # Local agent state (skill links, MCP config)
 .lingxi/

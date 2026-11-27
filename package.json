@@ -76,6 +76,9 @@
   "engines": {
     "node": ">=22.18"
   },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org"
+  },
   "dependencies": {
     "bootstrap-icons": "^1.13.2",
     "codemirror": "^5.65.16"

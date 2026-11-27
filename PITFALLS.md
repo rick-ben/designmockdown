@@ -1,6 +1,6 @@
 # 踩过的坑
 
-> 152 条修正过的具体 bug 与设计决定，编号保持稳定（代码注释里会写「见坑 27」）。
+> 153 条修正过的具体 bug 与设计决定，编号保持稳定（代码注释里会写「见坑 27」）。
 > 改渲染 / 布局 / 解析 / 工作台之前，按关键词扫一眼——每条都对应一次真实的、通常不报错的故障。
 
 1. 渲染器忘了累加 translate → 所有子元素叠在 (0,0)。已修，别再犯。
@@ -156,3 +156,4 @@
 150. `dmd` 是 `designmockdown` 的 bin 别名（`package.json` 两个键指向同一个 `dist/lib/cli.js`），但文档里**只能写 `npx designmockdown`**：npm registry 上另有一个 `dmd` 包（jsdoc 模板），项目里没装时 `npx dmd` 会去拉那一个，报的错和本工具毫无关系。别名只在使用方装好包之后成立。
 151. 测试里不能出现绝对路径（比如 `W:/AI/design-fast/examples`）。本地 Windows 上是绿的，GitHub CI 的 ubuntu-latest 上同一条测试直接红：那个路径不存在 → 资源加载失败 → 连带 golden 哈希也变。要从模块位置算：`fileURLToPath(new URL('../examples/', import.meta.url))`，这样 Linux / macOS 上同样成立。
 152. CLI 里但凡要读写**包内文件**（`docs/reference.md`、`skills/`、`dist/app`），路径必须用 `packageRootOf(import.meta.url)` 解析，不能直接丢相对路径给 `fs` —— 那会按 cwd 解释。在仓库根跑永远是对的，消费者从自己项目里跑 `npx designmockdown docs --check` 就报 stale，而「修复」动作还会在他们的仓库里建出一个 `docs/`。把 tarball 装进临时目录、换个 cwd 跑一遍冒烟脚本才暴露出来。
+153. 本机的 npm 默认 registry 是镜像（`registry.npmmirror.com`），而镜像是只读的：`npm publish` 会以 `ENEEDAUTH` 失败——错误信息看着像「没登录」，其实是「你登的这个地址不能发布」。发布链路上两处都要指定 `--registry=https://registry.npmjs.org`（`npm login` 也一样，否则 token 会存到镜像名下），并在 `package.json` 里用 `publishConfig.registry` 把它固定住，让裸 `npm publish` 也对。别为了这个改全局 `registry=`，日常装包会变慢。
