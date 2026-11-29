@@ -17,7 +17,7 @@ import { layoutPage } from '../layout/engine.ts'
 import type { Theme } from '../core/tokens.ts'
 import type { Token } from '../layout/measure.ts'
 import { cssBlock, cssText, styleToCss, FONT_STACK_CSS, type Decls } from './css.ts'
-import { animationDecl, collectAnims, keyframesCss } from '../core/anim.ts'
+import { collectAnims, firstAnimation, keyframesCss } from '../core/anim.ts'
 import { loadAsset } from './assets.ts'
 import { callPlugin, getComponent } from '../components/registry.ts'
 import type { SemanticContext } from '../components/types.ts'
@@ -91,20 +91,10 @@ ${body}
 </html>`
 }
 
-/**
- * Add the `animation` declaration for a component's first declared @anim.
- *
- * Only the first animation is applied: CSS runs one `animation` shorthand per element, and a design
- * draft that stacks three entrance animations on one box is a mistake worth surfacing rather than
- * silently picking the last one.
- */
+/** Add the `animation` declaration for a component's first declared @anim (see firstAnimation) */
 function applyAnim(decls: Decls, node: ComponentNode): void {
-  const anims = node.anims
-  if (!anims) return
-  const name = Object.keys(anims)[0]
-  if (!name) return
-  const decl = animationDecl(name, anims[name])
   // An unknown name is a typo; emitting nothing is better than emitting a broken animation
+  const decl = firstAnimation(node)
   if (decl) decls.animation = decl
 }
 

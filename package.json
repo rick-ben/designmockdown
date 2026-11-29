@@ -1,6 +1,6 @@
 {
   "name": "designmockdown",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "DesignMockdown — a Markdown-like language that renders UI design mockups",
   "keywords": [
     "markdown",
@@ -33,11 +33,13 @@
     ".": {
       "types": "./dist/lib/index.d.ts",
       "import": "./dist/lib/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist/lib",
     "dist/app",
+    "dist/icons",
     "examples",
     "docs/*.md",
     "skills",
@@ -46,7 +48,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist/lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "build": "node -e \"require('node:fs').rmSync('dist/lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && npm run icons:sync",
+    "icons:sync": "node scripts/sync-icons.mjs",
+    "icons:check": "node scripts/sync-icons.mjs --check",
     "typecheck": "tsc --noEmit && tsc -p app/tsconfig.json",
     "test": "node --test test/*.test.ts",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 test/*.test.ts",
@@ -69,6 +73,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@xyflow/react": "^13.0.2",
+    "bootstrap-icons": "^1.13.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.7.0",
@@ -81,7 +86,6 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
-    "bootstrap-icons": "^1.13.2",
     "codemirror": "^5.65.16"
   }
 }

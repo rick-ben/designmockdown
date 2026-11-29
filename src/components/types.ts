@@ -25,6 +25,8 @@ export interface RenderContext {
    * click back to its AST node. Off for every static export.
    */
   editMode: boolean
+  /** Play `@anim` entrance animations (`RenderOptions.animate`); absent means the still render */
+  animate?: boolean
 }
 
 export interface IntrinsicSize {

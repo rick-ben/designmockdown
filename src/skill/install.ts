@@ -15,13 +15,16 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { packageRootOf } from '../paths.ts'
 
 export const SKILL_NAME = 'designmockdown'
 
-/** Files the skill needs; anything else in the directory is not part of the contract */
-const FILES = ['SKILL.md', 'REFERENCE.md'] as const
+/**
+ * Files the skill needs, relative to the skill directory; anything else there is not part of the
+ * contract. The generated facts live in `references/`, the layout an agent looks for.
+ */
+const FILES = ['SKILL.md', 'references/REFERENCE.md'] as const
 
 /** Where the shipped skill lives - inside the package, so `npm i designmockdown` carries it too */
 export function skillDir(): string {
@@ -87,8 +90,10 @@ export function installSkill(targetDir: string, opts: { link?: boolean } = {}): 
 
   const linked = opts.link === true ? link(source, target) : false
   if (!linked) {
-    mkdirSync(target, { recursive: true })
-    for (const file of FILES) copyFileSync(join(source, file), join(target, file))
+    for (const file of FILES) {
+      mkdirSync(dirname(join(target, file)), { recursive: true })
+      copyFileSync(join(source, file), join(target, file))
+    }
   }
 
   // Verify through the target path: a link that resolves nowhere would still look installed

@@ -16,6 +16,7 @@ import type { RenderContext } from '../components/types.ts'
 import { drawChrome, drawImage, drawLines, line, overflowClip, rect, r, textEl } from './primitives.ts'
 import { looksLikeAsset, loadAsset } from './assets.ts'
 import { interactionAttrs } from '../runtime/proto.ts'
+import { collectAnims, firstAnimation, keyframesCss } from '../core/anim.ts'
 
 export interface RenderOptions {
   /** Prototype mode: interaction attributes take effect */
@@ -46,6 +47,15 @@ export interface RenderOptions {
    * would report the wrong rectangle for the selection handles.
    */
   onLayout?: (root: LayoutBox) => void
+  /**
+   * Play `@anim` entrance animations.
+   *
+   * Off by default: a still design draft must stay byte-identical to what the golden hashes pin,
+   * and a preview that replayed every animation on each keystroke would be unusable. On, the same
+   * keyframes are attached as CSS to the same geometry - an inner <g> per animated box, so the
+   * layout translate() is never overwritten by a CSS transform.
+   */
+  animate?: boolean
 }
 
 // Single quotes inside the stack: the value is emitted inside a double-quoted XML attribute,
@@ -75,6 +85,11 @@ export function renderSvg(
     '<filter id="fab-shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.18"/></filter>',
     '<filter id="seg-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.10"/></filter>',
   ]
+  // Animate mode adds one <style> with the @keyframes the page uses; a still render adds nothing
+  // at all, which is what keeps the golden hashes meaningful
+  const animate = opts.animate === true
+  const keyframes = animate ? keyframesCss(collectAnims(page)) : ''
+  if (keyframes) defs.push(`<style>${keyframes}</style>`)
   let uidCounter = 0
   const baseDir = opts.baseDir ?? process.cwd()
   const ctx: RenderContext = {
@@ -84,6 +99,7 @@ export function renderSvg(
     interactive: opts.interactive ?? false,
     baseDir,
     editMode: opts.editMode ?? false,
+    animate,
   }
 
   const body: string[] = []
@@ -139,6 +155,14 @@ function renderBox(box: LayoutBox, ctx: RenderContext, out: string[]): void {
   // Edit mode tags every box with its AST node id so the workbench can map a click back to source
   const nodeAttr = ctx.editMode && box.node ? ` data-mk-node="${escapeAttr(box.node.id)}"` : ''
   out.push(`<g transform="translate(${r(box.x)},${r(box.y)})"${op}${clip?.attr ?? ''}${ia}${nodeAttr}>`)
+
+  // Animate mode: the animation goes on an inner group so the CSS transform it interpolates never
+  // replaces this box's layout translate(). fill-box makes scale/translate pivot on the box's own
+  // bounds, which is where the DOM backend pivots too.
+  const anim = ctx.animate && box.node ? firstAnimation(box.node) : undefined
+  if (anim) {
+    out.push(`<g style="animation:${escapeAttr(anim)};transform-box:fill-box;transform-origin:center">`)
+  }
 
   // An invisible hit area, edit mode only. A container that paints nothing cannot be clicked at
   // all (SVG hit-tests paint, not boxes), so a card's padding used to swallow the click and the
@@ -233,5 +257,6 @@ function renderBox(box: LayoutBox, ctx: RenderContext, out: string[]): void {
     }
   }
 
+  if (anim) out.push('</g>')
   out.push('</g>')
 }

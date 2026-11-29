@@ -19,7 +19,7 @@ import { componentNames } from '../src/components/registry.ts'
 
 const DIR = 'skills/designmockdown'
 const SKILL = `${DIR}/SKILL.md`
-const REFERENCE = `${DIR}/REFERENCE.md`
+const REFERENCE = `${DIR}/references/REFERENCE.md`
 
 /** Keywords that are not components: `@page` is syntax, `@row` is a component */
 const KEYWORDS = ['page', 'section', 'theme', 'define', 'state', 'anim', 'if', 'for']
@@ -52,7 +52,7 @@ test('the skill has the frontmatter NearWork needs to load it', () => {
   assert.equal(fields.name, dirname(SKILL).split('/').pop(), 'name must match its directory')
   assert.ok((fields.description ?? '').length > 40, 'description is the trigger text; keep it specific')
   assert.match(fields.description ?? '', /REFERENCE\.md/, 'tell the agent where the facts live')
-  assert.ok(existsSync(REFERENCE), 'the skill must ship its reference next to SKILL.md')
+  assert.ok(existsSync(REFERENCE), 'the skill must ship its reference under references/')
 })
 
 test('every snippet in the skill parses and renders', () => {
@@ -83,7 +83,7 @@ test('the committed skill reference matches the generator', () => {
   assert.equal(
     readFileSync(REFERENCE, 'utf8'),
     renderSkillReference(),
-    'skills/designmockdown/REFERENCE.md is stale: run "node src/cli.ts docs"',
+    `${REFERENCE} is stale: run "node src/cli.ts docs"`,
   )
 })
 
@@ -98,12 +98,12 @@ test('install copies the skill, and replaces a previous copy instead of nesting'
   try {
     const first = installSkill(tmp)
     assert.equal(first.linked, false, 'copying is the default: a link into node_modules would dangle')
-    for (const file of ['SKILL.md', 'REFERENCE.md']) {
+    for (const file of ['SKILL.md', 'references/REFERENCE.md']) {
       assert.equal(readFileSync(join(first.target, file), 'utf8'), readFileSync(join(skillDir(), file), 'utf8'))
     }
     const second = installSkill(tmp)
     assert.equal(second.target, first.target)
-    assert.deepEqual(readdirSync(second.target).sort(), ['REFERENCE.md', 'SKILL.md'])
+    assert.deepEqual(readdirSync(second.target).sort(), ['SKILL.md', 'references'])
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
@@ -146,7 +146,7 @@ test('the skill command prints the bundled path and installs where asked', () =>
     const install = run(['skill', 'install', '--dir', tmp])
     assert.equal(install.status, 0, install.stderr)
     assert.match(install.stdout, /copied/)
-    assert.ok(existsSync(join(tmp, 'designmockdown', 'REFERENCE.md')))
+    assert.ok(existsSync(join(tmp, 'designmockdown', 'references', 'REFERENCE.md')))
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }

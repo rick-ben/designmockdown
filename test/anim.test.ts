@@ -122,13 +122,32 @@ test('the React backend emits the animation and exports the keyframes', () => {
   assert.ok(tsx.includes('@keyframes fade-in'))
 })
 
-test('the SVG backend ignores animations', () => {
-  // A static design draft is a still image; SMIL would make the output non-deterministic
+test('the SVG backend stays a still image unless asked otherwise', () => {
+  // A design draft is a still image: the default must not drift, which is what the golden hashes pin
   const page = parsed(BOX)
   const r = resolve(page)
   const svg = renderSvg(page, r.theme, r.canvas)
   assert.ok(!svg.includes('@keyframes'))
   assert.ok(!svg.includes('<animate'))
+  assert.equal(renderSvg(page, r.theme, r.canvas, { animate: false }), svg, 'animate:false must be byte-identical')
+})
+
+test('animate:true puts the keyframes in the document and the shorthand on an inner group', () => {
+  const page = parsed(BOX)
+  const r = resolve(page)
+  const svg = renderSvg(page, r.theme, r.canvas, { animate: true })
+  assert.ok(svg.includes('@keyframes fade-in'), 'the keyframes must reach the document')
+  assert.ok(svg.includes('animation:fade-in 400ms ease-out 100ms both'), 'the shorthand must reach the box')
+  // The animation wraps the box's content instead of sitting on it, so the CSS transform it
+  // interpolates never replaces the layout translate()
+  assert.match(svg, /<g transform="translate\([^"]*\)"><g style="animation:/)
+  assert.ok(svg.includes('transform-origin:center'))
+})
+
+test('animate:true changes nothing on a page without @anim', () => {
+  const page = parsed(`${HEAD}@text plain`)
+  const r = resolve(page)
+  assert.equal(renderSvg(page, r.theme, r.canvas, { animate: true }), renderSvg(page, r.theme, r.canvas))
 })
 
 test('a page without animations emits no keyframes', () => {

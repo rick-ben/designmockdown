@@ -20,6 +20,8 @@ export type { LayoutBox, Style, EdgeInsets, Dim } from './layout/types.ts'
 export { buildTheme, PRESET_THEMES, CANVAS_PRESETS, THEME_NAMES, type Theme } from './core/tokens.ts'
 export { DesignMockdownError, type Pos } from './core/errors.ts'
 export { CODES, formatDiagnostic, errorToDiagnostic, fromLegacyWarning, type Diagnostic, type Severity } from './core/diagnostics.ts'
+export { collectStates } from './core/state.ts'
+export { ANIMATIONS, animationNames, collectAnims, firstAnimation } from './core/anim.ts'
 export { rasterize, findConverter, converterNames, NoConverterError, type RasterFormat } from './export/raster.ts'
 export { createCollab, COLLAB_PATH, type CollabServer } from './collab/index.ts'
 export {
@@ -40,7 +42,7 @@ export {
 } from './components/registry.ts'
 export { loadPlugins, type LoadPluginsResult } from './components/plugin.ts'
 export { loadConfig, findConfigFile, type ProjectConfig } from './components/config.ts'
-export { iconSvg, hasIcon, iconCount } from './components/icons.ts'
+export { iconSvg, hasIcon, iconCount, iconsDirInfo, type IconsDirInfo } from './components/icons.ts'
 export type { ComponentDef, RenderContext, SemanticContext } from './components/types.ts'
 export { formatSource, formatLine, formatAttrInner, isFormatted } from './core/format.ts'
 export {

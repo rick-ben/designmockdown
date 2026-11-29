@@ -13,7 +13,7 @@ import type { PageNode, ComponentNode } from '../core/ast.ts'
 import { layoutPage } from '../layout/engine.ts'
 import type { Theme } from '../core/tokens.ts'
 import { styleToCss, FONT_STACK_CSS } from './css.ts'
-import { animationDecl, collectAnims, keyframesCss } from '../core/anim.ts'
+import { collectAnims, firstAnimation, keyframesCss } from '../core/anim.ts'
 import { loadAsset } from './assets.ts'
 import { callPlugin, getComponent } from '../components/registry.ts'
 import type { SemanticContext } from '../components/types.ts'
@@ -73,13 +73,9 @@ ${body}
 `
 }
 
-/** Add the `animation` declaration for a component's first declared @anim */
+/** Add the `animation` declaration for a component's first declared @anim (see firstAnimation) */
 function applyAnim(style: Record<string, string>, node: ComponentNode): void {
-  const anims = node.anims
-  if (!anims) return
-  const name = Object.keys(anims)[0]
-  if (!name) return
-  const decl = animationDecl(name, anims[name])
+  const decl = firstAnimation(node)
   if (decl) style.animation = decl
 }
 

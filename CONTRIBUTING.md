@@ -67,7 +67,7 @@ test/          node --test，按模块一个文件
 editors/vscode 编辑器扩展（语法 + 片段 + LSP 客户端）
 tools/         bench / golden / shots / audit-svg
 PITFALLS.md    150 条踩过的坑（改核心代码前扫一眼）
-skills/        给 LLM / agent 的 skill（SKILL.md 手写 + REFERENCE.md 生成）
+skills/        给 LLM / agent 的 skill（SKILL.md 手写 + references/REFERENCE.md 生成）
 ```
 
 架构与协作约定在 [AGENTS.md](AGENTS.md)；具体到「这么写会静默坏掉」的 150 条记录在 [PITFALLS.md](PITFALLS.md)——改渲染、布局、解析、工作台之前先扫一遍，能省下几个小时。
@@ -97,7 +97,7 @@ npm publish                                        # prepublishOnly 跑 docs --c
 发布后从消费者视角验证一次：
 
 ```bash
-npx designmockdown skill install --dir /tmp/skills   # 落出 SKILL.md + REFERENCE.md 就算通
+npx designmockdown skill install --dir /tmp/skills   # 落出 SKILL.md + references/REFERENCE.md 就算通
 npx designmockdown check examples/login.dm
 npx --no-install dmd --help    # 别名：装好后 node_modules/.bin 里两个名字都在
 ```

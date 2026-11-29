@@ -1,6 +1,6 @@
 ---
 name: designmockdown
-description: 用 DesignMockdown（.dm）写 UI 设计稿并出图。当用户说「画一个页面」「出个设计稿」「做个原型」「把这个需求画成图」「生成 UI」「改一下这个设计稿」「写个 .dm」「用 DesignMockdown」时触发。覆盖：从需求写 .dm、改现有 .dm、校验、导出 SVG/HTML/DOM/React/PNG、多页 goto 原型、数据绑定与交互态。动手前先读同目录的 REFERENCE.md（组件与属性的完整事实表）。
+description: 用 DesignMockdown（.dm）写 UI 设计稿并出图。当用户说「画一个页面」「出个设计稿」「做个原型」「把这个需求画成图」「生成 UI」「改一下这个设计稿」「写个 .dm」「用 DesignMockdown」时触发。覆盖：从需求写 .dm、改现有 .dm、校验、导出 SVG/HTML/DOM/React/PNG、多页 goto 原型、数据绑定与交互态。动手前先读 references/REFERENCE.md（组件与属性的完整事实表）。
 ---
 
 # DesignMockdown 设计稿
@@ -8,7 +8,7 @@ description: 用 DesignMockdown（.dm）写 UI 设计稿并出图。当用户说
 一行一个组件，缩进即嵌套，`{属性}` 决定样式，渲染成 SVG / HTML / DOM / React。
 设计稿因此可以 diff、可以 review、能进 git——这也是它值得用文本写的原因。
 
-**动手前先读 `REFERENCE.md`**（同目录）：组件、属性、刻度的完整事实表，由代码生成、不会过时。
+**动手前先读 `references/REFERENCE.md`**（技能目录下）：组件、属性、刻度的完整事实表，由代码生成、不会过时。
 这份 SKILL.md 只讲怎么下笔、怎么自查、怎么交付。
 
 ## 先判断场景
@@ -171,7 +171,7 @@ npx designmockdown workbench design.dm                      # 给人看：画布
 
 | 想知道 | 去哪 |
 | --- | --- |
-| 某个属性/组件的完整取值 | `REFERENCE.md`（同目录，生成物） |
+| 某个属性/组件的完整取值 | `references/REFERENCE.md`（技能目录下，生成物） |
 | 语法规则、错误码、坐标约定 | 仓库 `docs/syntax.md` |
 | 布局与样式的取舍（为什么没有完整盒模型） | 仓库 `docs/layout.md` |
 | 数据绑定、`@state`、`@anim` | 仓库 `docs/data.md` |

@@ -85,7 +85,7 @@ node src/cli.ts fmt examples/ --check    # CI：只报告
 
 ## 文档也是产物
 
-两份清单由 `src/core/spec.ts` + 组件注册表生成：`docs/reference.md` 给人读，`skills/designmockdown/REFERENCE.md` 给 LLM 读。
+两份清单由 `src/core/spec.ts` + 组件注册表生成：`docs/reference.md` 给人读，`skills/designmockdown/references/REFERENCE.md` 给 LLM 读。
 
 ```bash
 node src/cli.ts docs            # 重新生成

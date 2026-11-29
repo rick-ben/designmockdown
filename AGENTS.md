@@ -65,7 +65,7 @@ src/render/  LayoutBox → 图      SVG / HTML / DOM / React
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/output/docs.ts` | 把 spec + 组件注册表渲染成 `docs/reference.md` 与 skill 的 `REFERENCE.md` |
+| `src/output/docs.ts` | 把 spec + 组件注册表渲染成 `docs/reference.md` 与 skill 的 `references/REFERENCE.md` |
 | `src/output/schema.ts` | 给 LLM 的组件 schema（JSON / markdown） |
 | `src/output/ir.ts` | 布局 IR 导出成 JSON（`ir` 命令） |
 
@@ -99,7 +99,7 @@ src/render/  LayoutBox → 图      SVG / HTML / DOM / React
 | 路径 | 职责 |
 | --- | --- |
 | `docs/` | 读者入口：`README.md` 是**教程索引**（getting-started / language / layout / data / workbench / export / plugins）；`reference.md` 生成、`syntax.md` 规范、`cheatsheet.md` 速查、`cli.md` 命令、`roadmap.md` 决策 |
-| `skills/designmockdown/` | 给 LLM / agent 的 skill：`SKILL.md` 手写（怎么下笔、怎么自查、怎么交付），`REFERENCE.md` 由 `docs` 命令生成；`skill install` 把它装进 NearWork 的 skills 目录 |
+| `skills/designmockdown/` | 给 LLM / agent 的 skill：`SKILL.md` 手写（怎么下笔、怎么自查、怎么交付），`references/REFERENCE.md` 由 `docs` 命令生成；`skill install` 把它装进 NearWork 的 skills 目录 |
 | `examples/` | `login.dm`（手机端）、`dashboard.dm`（桌面端）、`app.dm`（多页原型）、`assets.dm`（图片资源）、`layout.dm`（定位与逃生舱）、`data.dm`（数据作用域）、`settings.dm`（组件巡礼） |
 | `test/` | `node --test`，按模块一个文件 |
 
@@ -124,12 +124,13 @@ src/render/  LayoutBox → 图      SVG / HTML / DOM / React
 - TypeScript 严格模式，`tsc --noEmit` 必须零错误。
 - Comments must be in English, and explain "why" rather than "what".
 - 不引第三方**运行时 JS** 依赖；Node 原生 ESM + `node --test`。
-- 唯一例外是 `bootstrap-icons`：纯 SVG 资产，读文件后内联进输出，不引入 JS 代码。
+- 唯一例外是 `bootstrap-icons`：纯 SVG 资产，读文件后内联进输出，不引入 JS 代码；它只在开发/构建期装（见下文「图标与图片资源」）。
 - 第二个例外是 `codemirror`（5.x UMD）：工作台的源码编辑器。项目没有构建步骤，CM6 的纯 ESM 裸模块名浏览器用不了，所以用 UMD 单文件从 `node_modules` 读出来当静态资源服务，和 bootstrap-icons 同构。见 `src/workbench/assets.ts`。
 - 临时脚本放 `.run/`，用完删掉。
 
 ### 图标与图片资源
-- 图标来自 `node_modules/bootstrap-icons/icons/*.svg`，2078 个，用 `iconSvg(name, size, color)` 渲染。
+- 图标有且只有两个正当形态，由 `src/components/icons.ts` 的 `iconsDirInfo()` 报告用了哪个：发布包读包内 `dist/icons/*.svg`（`npm run build` 末尾由 `scripts/sync-icons.mjs` 拷贝并校验 ≥ 2000，不够就构建失败），仓库/测试读 `node_modules/bootstrap-icons/icons`。共 2078 个，用 `iconSvg(name, size, color)` 渲染。
+- 所以 `bootstrap-icons` 是 **devDependency**：消费者装包时不会把它带进来（省 2.9MB），包里的 `dist/icons` 才是运行时的事实来源。
 - bootstrap-icons 是 16×16 **填充型**（`fill="currentColor"`）；剥掉外层 `<svg>` 后要在 group 上补 `fill`。
 - 图片路径（`src` / `bg` / front-matter `bg`）相对 `.dm 所在目录`解析，本地文件转 base64 data URI 内联，http(s) 原样透传。
 - `RenderContext.baseDir` 由 CLI 传入；预览模式每次渲染前调 `clearAssetCache()`。

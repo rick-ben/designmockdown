@@ -41,7 +41,7 @@
 一句话：**清单归生成，规则归手写**。
 
 - 属性说明、刻度、画布、令牌、语法片段、指令写在 `src/core/spec.ts`；
-- `src/output/docs.ts` 把它和组件注册表渲染成 `reference.md`（人读）和 `skills/designmockdown/REFERENCE.md`（LLM 读）；
+- `src/output/docs.ts` 把它和组件注册表渲染成 `reference.md`（人读）和 `skills/designmockdown/references/REFERENCE.md`（LLM 读）；
 - CI 跑 `node src/cli.ts docs --check`，过期即失败；
 - `test/docs-links.test.ts` 检查所有相对链接指向真实文件，
   `test/spec.test.ts` 要求每份手写文档都能链到 `reference.md`。
