@@ -6,13 +6,14 @@ import type { ComponentDef } from './types.ts'
 import { contentOrigin, drawChrome, esc, rect, textEl } from '../render/primitives.ts'
 import { measureText } from '../layout/measure.ts'
 import { iconSvg } from './icons.ts'
+import { numAttr } from '../layout/units.ts'
 
 const toast: ComponentDef = {
   name: 'toast',
   defaults: { h: 36, p: '0 14', rounded: 'full', bg: 'text', color: 'bg', size: 'sm' },
   intrinsic: (attrs, style, _theme, content) => ({
     width: measureText(content, style.fontSize, 400) + 28,
-    height: Number(attrs.h ?? 36),
+    height: numAttr(attrs.h, 36),
   }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -38,7 +39,7 @@ const toast: ComponentDef = {
 const modal: ComponentDef = {
   name: 'modal',
   defaults: { w: 280, p: 20, bg: 'bg', rounded: 'lg', shadow: 'lg', gap: 12 },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 280), height: 180 }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 280), height: 180 }),
   handlesChildren: true,
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -60,7 +61,7 @@ const modal: ComponentDef = {
 const skeleton: ComponentDef = {
   name: 'skeleton',
   defaults: { w: 200, h: 14, rounded: 'sm', bg: 'surface-2' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 200), height: Number(attrs.h ?? 14) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 200), height: numAttr(attrs.h, 14) }),
   render: (b) => {
     const out: string[] = [rect(b.x, b.y, b.width, b.height, { rx: b.style.radius ?? 4, fill: b.style.bg })]
     out.push(
@@ -73,7 +74,7 @@ const skeleton: ComponentDef = {
 const empty: ComponentDef = {
   name: 'empty',
   defaults: { w: 200, h: 140, gap: 8, color: 'text3' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 200), height: Number(attrs.h ?? 140) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 200), height: numAttr(attrs.h, 140) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = []
@@ -108,11 +109,10 @@ const ALERT_TONES: Record<string, (t: Record<string, string>) => { bg: string; f
 /** @alert: a tone-coloured banner with a leading icon; slot=close hugs the right edge */
 const alert: ComponentDef = {
   name: 'alert',
-  defaults: { p: '12 14', rounded: 'md', gap: 10, tone: 'info', size: 'sm' },
-  intrinsic: (_attrs, style, _theme, content) => ({
-    width: 320,
-    height: content ? Math.max(44, style.lineHeight + 24) : 44,
-  }),
+  // min-h keeps an empty banner at 44px; the height itself is measured by the engine from the
+  // wrapped lines, because a component cannot know the width its parent will give it.
+  defaults: { p: '12 14', rounded: 'md', gap: 10, tone: 'info', size: 'sm', 'min-h': 44 },
+  intrinsic: () => ({ width: 320 }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const tone = ALERT_TONES[String(b.style.extra.tone ?? 'info')] ?? ALERT_TONES.info
@@ -121,12 +121,24 @@ const alert: ComponentDef = {
     const c = contentOrigin(b)
     const isz = b.style.fontSize + 4
     out.push(`<g transform="translate(${c.x},${c.y + (c.h - isz) / 2})">${iconSvg(icon, isz, fg) ?? ''}</g>`)
-    out.push(
-      textEl(c.x + isz + 10, c.y + c.h / 2 + b.style.fontSize * 0.36, b.text ?? '', {
-        size: b.style.fontSize,
-        color: fg,
-      }),
-    )
+    // gap= decides the icon-to-text distance (it used to be hard-coded at 10)
+    const textX = c.x + isz + b.style.gap
+    const lh = b.style.lineHeight
+    const lines = b.lines ?? []
+    if (lines.length === 0) {
+      out.push(textEl(textX, c.y + c.h / 2 + b.style.fontSize * 0.36, b.text ?? '', { size: b.style.fontSize, color: fg }))
+    } else {
+      // Wrap like every other text box: a long message used to run past the right edge
+      const blockTop = c.y + Math.max(0, (c.h - lines.length * lh) / 2)
+      lines.forEach((tokens, i) => {
+        out.push(
+          textEl(textX, blockTop + i * lh + lh / 2 + b.style.fontSize * 0.36, tokens.map((tk) => tk.text).join(''), {
+            size: b.style.fontSize,
+            color: fg,
+          }),
+        )
+      })
+    }
     // Slot content (typically a close button) hugs the right edge, vertically centred
     let cx = c.x + c.w
     for (const slot of [...(b.slots.close ?? [])].reverse()) {
@@ -145,7 +157,7 @@ const loading: ComponentDef = {
   defaults: { h: 40, gap: 10, size: 'sm', color: 'text2' },
   intrinsic: (attrs, style, _theme, content) => ({
     width: content ? style.fontSize * 1.2 + 10 + measureText(content, style.fontSize) : style.fontSize * 1.2 + 10,
-    height: Number(attrs.h ?? 40),
+    height: numAttr(attrs.h, 40),
   }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens

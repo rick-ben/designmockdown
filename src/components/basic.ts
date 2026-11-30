@@ -7,6 +7,7 @@ import { contentOrigin, drawChrome, drawImage, drawLines, esc, rect, textEl } fr
 import { iconFallback, iconSvg } from './icons.ts'
 import { loadAsset, parseSvg, viewBoxHeight, viewBoxWidth } from '../render/assets.ts'
 import { r } from '../render/primitives.ts'
+import { numAttr } from '../layout/units.ts'
 
 const box: ComponentDef = {
   name: 'box',
@@ -53,14 +54,14 @@ const divider: ComponentDef = {
 const spacer: ComponentDef = {
   name: 'spacer',
   defaults: { h: 16 },
-  intrinsic: (attrs) => ({ height: Number(attrs.h ?? 16) }),
+  intrinsic: (attrs) => ({ height: numAttr(attrs.h, 16) }),
   render: () => '',
 }
 
 const image: ComponentDef = {
   name: 'image',
   defaults: { w: 120, h: 120, rounded: 'md', bg: 'surface-2' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 120), height: Number(attrs.h ?? 120) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 120), height: numAttr(attrs.h, 120) }),
   render: (b, ctx) => {
     const out: string[] = [drawChrome(b)]
     const src = b.style.extra.src
@@ -104,7 +105,7 @@ const image: ComponentDef = {
 const icon: ComponentDef = {
   name: 'icon',
   defaults: { size: 20, color: 'text' },
-  intrinsic: (attrs) => ({ width: Number(attrs.size ?? 20), height: Number(attrs.size ?? 20) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.size, 20), height: numAttr(attrs.size, 20) }),
   render: (b, ctx) => {
     // size is the global font-size attribute, already folded into fontSize by resolveStyle, so read it directly
     const size = b.style.fontSize

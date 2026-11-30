@@ -24,6 +24,7 @@ import {
   lookupToken,
 } from '../core/tokens.ts'
 import { measureText, wrapText } from './measure.ts'
+import { finiteOr, maybeNum } from './units.ts'
 import type { Align, Dim, EdgeInsets, Justify, LayoutBox, PinPosition, Style } from './types.ts'
 import { PIN_POSITIONS } from './types.ts'
 import { DesignMockdownError } from '../core/errors.ts'
@@ -40,15 +41,6 @@ function isBox(item: Item): item is LayoutBox {
 
 /* ------------------------------------------------------------------ value parsing */
 
-function toNum(v: AttrValue | undefined): number | undefined {
-  if (typeof v === 'number') return Number.isFinite(v) ? v : undefined
-  if (typeof v === 'string') {
-    if (/^-?\d+(?:\.\d+)?$/.test(v)) return Number(v)
-    const m = /^(-?\d+(?:\.\d+)?)px$/.exec(v)
-    if (m) return Number(m[1])
-  }
-  return undefined
-}
 
 function resolveColor(v: AttrValue | undefined, theme: Theme, fallback?: string): string | undefined {
   if (v === undefined || v === true || typeof v === 'number') return fallback
@@ -61,12 +53,12 @@ function resolveLen(v: AttrValue | undefined, theme: Theme, fallback: number): n
   if (v === undefined || v === true) return fallback
   if (typeof v === 'number') return v
   const s = String(v)
-  const n = toNum(s)
+  const n = maybeNum(s)
   if (n !== undefined) return n
   if (s in SPACE_SCALE) return SPACE_SCALE[s]
   const token = lookupToken(theme, s)
   if (token !== undefined) {
-    const tn = toNum(token)
+    const tn = maybeNum(token)
     if (tn !== undefined) return tn
   }
   return fallback
@@ -80,7 +72,7 @@ function resolveDim(v: AttrValue | undefined, fallback: 'auto' | 'full'): Dim {
   if (s === 'fit' || s === 'auto' || s === 'content') return { kind: 'auto' }
   const pct = /^(\d+(?:\.\d+)?)%$/.exec(s)
   if (pct) return { kind: 'pct', value: Number(pct[1]) }
-  const n = toNum(s)
+  const n = maybeNum(s)
   if (n !== undefined) return { kind: 'px', value: n }
   return { kind: fallback }
 }
@@ -270,7 +262,7 @@ function textOf(node: AnyNode): string {
 }
 
 function baseStyle(kind: string, theme: Theme): Style {
-  const font = toNum(lookupToken(theme, 'font')) ?? 14
+  const font = maybeNum(lookupToken(theme, 'font')) ?? 14
   const common: Style = {
     direction: 'column',
     wrap: false,
@@ -297,7 +289,7 @@ function baseStyle(kind: string, theme: Theme): Style {
 
   if (kind === 'page') return { ...common, bg: lookupToken(theme, 'bg') }
   if (kind === 'section') {
-    const fs = toNum(lookupToken(theme, 'font-lg')) ?? 16
+    const fs = maybeNum(lookupToken(theme, 'font-lg')) ?? 16
     return {
       ...common,
       gap: 12,
@@ -333,8 +325,8 @@ export function resolveStyle(node: AnyNode, theme: Theme): Style {
   style.margin = sideMargin(attrs, theme, style.margin, attrs.m)
   style.widthDim = resolveDim(attrs.w, kind === 'page' ? 'full' : 'auto')
   style.heightDim = resolveDim(attrs.h, 'auto')
-  style.flexGrow = toNum(attrs.flex) ?? 0
-  if (attrs.order !== undefined) style.order = toNum(attrs.order)
+  style.flexGrow = maybeNum(attrs.flex) ?? 0
+  if (attrs.order !== undefined) style.order = maybeNum(attrs.order)
   if (attrs['min-w'] !== undefined) style.minWidth = resolveLen(attrs['min-w'], theme, 0)
   if (attrs['max-w'] !== undefined) style.maxWidth = resolveLen(attrs['max-w'], theme, Number.MAX_SAFE_INTEGER)
   if (attrs['min-h'] !== undefined) style.minHeight = resolveLen(attrs['min-h'], theme, 0)
@@ -343,19 +335,24 @@ export function resolveStyle(node: AnyNode, theme: Theme): Style {
   style.bg = resolveColor(attrs.bg, theme, style.bg)
   if (attrs.rounded !== undefined) {
     const key = RADIUS_SCALE[String(attrs.rounded)]
-    style.radius = key === undefined ? resolveLen(attrs.rounded, theme, 0) : (toNum(lookupToken(theme, key)) ?? 0)
+    style.radius = key === undefined ? resolveLen(attrs.rounded, theme, 0) : (maybeNum(lookupToken(theme, key)) ?? 0)
   }
   style.borderWidth = resolveLen(attrs.bw, theme, 0)
   style.borderColor = resolveColor(attrs.border, theme, style.borderColor)
+  // A resolved `borderColor` cannot tell "the author wanted no border" from "the author said
+  // nothing", because `border=none` also resolves to undefined. Components with a built-in
+  // stroke (button's ghost variant) need the difference to know whether to keep their own.
+  style.borderColorSet = attrs.border !== undefined
+  style.borderWidthSet = attrs.bw !== undefined
   if (attrs.shadow !== undefined) {
     const key = SHADOW_SCALE[String(attrs.shadow)]
     style.shadow = key === undefined || key === 'none' ? undefined : lookupToken(theme, key)
   }
-  style.opacity = toNum(attrs.op) ?? 1
+  style.opacity = maybeNum(attrs.op) ?? 1
   if (attrs.position !== undefined) style.position = String(attrs.position) === 'abs' ? 'abs' : 'static'
   if (attrs.x !== undefined) style.x = resolveLen(attrs.x, theme, 0)
   if (attrs.y !== undefined) style.y = resolveLen(attrs.y, theme, 0)
-  if (attrs.z !== undefined) style.z = toNum(attrs.z)
+  if (attrs.z !== undefined) style.z = maybeNum(attrs.z)
   // pin implies absolute positioning: a pinned box leaves the flow, exactly like position=abs
   if (attrs.pin !== undefined) {
     const p = String(attrs.pin)
@@ -376,7 +373,7 @@ export function resolveStyle(node: AnyNode, theme: Theme): Style {
     style.fontSize = FONT_SIZE_SCALE[String(attrs.size)] ?? resolveLen(attrs.size, theme, style.fontSize)
   }
   if (attrs.weight !== undefined) {
-    style.fontWeight = FONT_WEIGHT_SCALE[String(attrs.weight)] ?? (toNum(attrs.weight) ?? style.fontWeight)
+    style.fontWeight = FONT_WEIGHT_SCALE[String(attrs.weight)] ?? (maybeNum(attrs.weight) ?? style.fontWeight)
   }
   if (attrs.line !== undefined) style.lineHeight = resolveLen(attrs.line, theme, style.lineHeight)
   if (attrs.ls !== undefined) style.letterSpacing = resolveLen(attrs.ls, theme, 0)
@@ -405,13 +402,38 @@ function makeText(text: string, style: Style, id: string): LayoutBox {
   return { id, kind: 'text', style, x: 0, y: 0, width: 0, height: 0, children: [], slots: {}, text }
 }
 
+/**
+ * Last line of defence against NaN reaching the renderer.
+ *
+ * Every layout number is arithmetic over a child's size, so one non-finite value is carried into
+ * the parent's flow height and into every following sibling's y. Clamping at the layout boundary
+ * keeps the damage local to the box that produced it.
+ */
+function sanitizeBox(box: LayoutBox): LayoutBox {
+  box.x = finiteOr(box.x)
+  box.y = finiteOr(box.y)
+  box.width = Math.max(0, finiteOr(box.width))
+  box.height = Math.max(0, finiteOr(box.height))
+  return box
+}
+
+/**
+ * Intrinsic size of a leaf node, or {} when the node has none.
+ *
+ * Values are filtered here on purpose: a plugin or a component that computes NaN (for example
+ * `Number('auto')`) must lose its size, not hand NaN to the layout engine - a NaN height is
+ * added into every following sibling's y and takes the whole page with it.
+ */
 function intrinsicLeaf(node: AnyNode, style: Style, theme: Theme): { width?: number; height?: number } {
-  if (node.type === 'component') {
-    const def = getComponent(node.name)
-    if (def?.intrinsic) return def.intrinsic(attrsOf(node), style, theme, textOf(node))
-  }
   if (node.type === 'divider') return { height: 1 }
-  return {}
+  if (node.type !== 'component') return {}
+  const def = getComponent(node.name)
+  if (!def?.intrinsic) return {}
+  const leaf = def.intrinsic(attrsOf(node), style, theme, textOf(node))
+  return {
+    width: typeof leaf.width === 'number' && Number.isFinite(leaf.width) ? leaf.width : undefined,
+    height: typeof leaf.height === 'number' && Number.isFinite(leaf.height) ? leaf.height : undefined,
+  }
 }
 
 /**
@@ -595,6 +617,31 @@ function intrinsicOuterWidth(item: Item, contentWidth: number, theme: Theme): nu
   return toBox(item, contentWidth, theme, true).width + m
 }
 
+/**
+ * Intrinsic width of a row item, where `flex` wins over `w=full`.
+ *
+ * `w=full` means "the whole content box", so a full-width item plus any sibling cannot fit; with
+ * `flex` set the intent is clearly "share the row", and keeping the full-width basis would push
+ * every sibling past the canvas edge. The item therefore starts from zero and grows with the
+ * others.
+ */
+function rowItemWidth(item: Item, cs: Style, contentWidth: number, theme: Theme): number {
+  if (cs.flexGrow > 0 && cs.widthDim.kind === 'full') return 0
+  return intrinsicOuterWidth(item, contentWidth, theme)
+}
+
+/**
+ * The override handed to toBox for a row item.
+ *
+ * An override is a border-box width, while intrinsicOuterWidth adds margins on its intrinsic
+ * branch only - so just that branch has to subtract them again. Passing the parent's content
+ * width as availWidth also stops `w=50%` from being applied twice (once here, once in toBox).
+ */
+function rowOverride(cs: Style, outerWidth: number): number {
+  const m = cs.widthDim.kind === 'auto' ? cs.margin.left + cs.margin.right : 0
+  return Math.max(0, outerWidth - m)
+}
+
 /** Split items into the flow sequence and the absolutely positioned ones */
 function splitAbs(items: Item[], theme: Theme): { flow: Item[]; abs: Item[] } {
   const flow: Item[] = []
@@ -700,12 +747,19 @@ export function layoutNode(
   // would return before the text box is ever created, so `@card 标题` (no explicit children) vanished
   if (childNodes.length === 0 && inlineText === undefined) {
     const leaf = intrinsicLeaf(node, style, theme)
-    if (leaf.height !== undefined) box.height = leaf.height
-    else if (box.lines) box.height = box.lines.length * style.lineHeight
-    else box.height = 0
-    box.height += style.padding.top + style.padding.bottom
+    // A component's intrinsic size is its border box: it already accounts for its own padding.
+    // Adding the padding again here made `@alert 内容` 24px taller than `@alert 内容 {h=46}`,
+    // and made `@stat` / `@modal` / `@sidebar` disagree with their own `h=` default.
+    // Only text and plain nodes measure content, so only they need the padding added back.
+    if (leaf.height !== undefined) {
+      box.height = leaf.height
+    } else if (box.lines) {
+      box.height = box.lines.length * style.lineHeight + style.padding.top + style.padding.bottom
+    } else {
+      box.height = style.padding.top + style.padding.bottom
+    }
     applyExplicitHeight(box, availHeight)
-    return box
+    return sanitizeBox(box)
   }
 
   // --- container ---
@@ -752,7 +806,7 @@ export function layoutNode(
   // explicit height has been applied - arranging them earlier would use the flow height and put a
   // bottom-pinned child above the bottom edge
   repositionPinned(box)
-  return box
+  return sanitizeBox(box)
 }
 
 /**
@@ -835,10 +889,11 @@ function arrangeRow(items: Item[], contentWidth: number, theme: Theme, style: St
 function arrangeRowSingle(items: Item[], contentWidth: number, theme: Theme, style: Style, blockH?: number) {
   const gap = style.gap
   const childStyles = items.map((it) => styleOf(it, theme))
-  const intrinsic = items.map((it) => intrinsicOuterWidth(it, contentWidth, theme))
+  const intrinsic = items.map((it, i) => rowItemWidth(it, childStyles[i], contentWidth, theme))
 
   const growTotal = childStyles.reduce((a, cs) => a + cs.flexGrow, 0)
-  const total = intrinsic.reduce((a, b) => a + b, 0) + gap * Math.max(0, items.length - 1)
+  const gaps = gap * Math.max(0, items.length - 1)
+  const total = intrinsic.reduce((a, b) => a + b, 0) + gaps
   const free = contentWidth - total
   const widths = intrinsic.slice()
   if (free > 0 && growTotal > 0) {
@@ -846,13 +901,15 @@ function arrangeRowSingle(items: Item[], contentWidth: number, theme: Theme, sty
       const g = childStyles[i].flexGrow
       if (g > 0) widths[i] += (free * g) / growTotal
     }
+  } else if (free < 0) {
+    // Nothing fits: shrink proportionally instead of letting the row spill past the canvas edge.
+    // Two `w=full` siblings are both a whole row wide, and CSS flex would shrink them too.
+    const available = Math.max(0, contentWidth - gaps)
+    const sum = intrinsic.reduce((a, b) => a + b, 0)
+    if (sum > 0) for (let i = 0; i < widths.length; i++) widths[i] = (intrinsic[i] * available) / sum
   }
 
-  const boxes = items.map((it, i) => {
-    const cs = childStyles[i]
-    const override = cs.widthDim.kind === 'auto' ? Math.max(0, widths[i] - cs.margin.left - cs.margin.right) : undefined
-    return toBox(it, widths[i], theme, false, override)
-  })
+  const boxes = items.map((it, i) => toBox(it, contentWidth, theme, false, rowOverride(childStyles[i], widths[i])))
 
   const flowHeight = Math.max(0, ...boxes.map((b) => outerHeight(b)))
   // A row inside a box with an explicit height has more cross-axis room than its tallest child, so
@@ -891,7 +948,7 @@ function arrangeRowSingle(items: Item[], contentWidth: number, theme: Theme, sty
 function arrangeRowWrapped(items: Item[], contentWidth: number, theme: Theme, style: Style) {
   const gap = style.gap
   const childStyles = items.map((it) => styleOf(it, theme))
-  const widths = items.map((it) => intrinsicOuterWidth(it, contentWidth, theme))
+  const widths = items.map((it, i) => rowItemWidth(it, childStyles[i], contentWidth, theme))
 
   // Greedy line breaking: an item that does not fit in what is left starts a new line
   const lines: number[][] = []
@@ -922,11 +979,9 @@ function arrangeRowWrapped(items: Item[], contentWidth: number, theme: Theme, st
         if (g > 0) lineWidths[k] += (free * g) / growTotal
       }
     }
-    const lineBoxes = line.map((i, k) => {
-      const cs = childStyles[i]
-      const override = cs.widthDim.kind === 'auto' ? Math.max(0, lineWidths[k] - cs.margin.left - cs.margin.right) : undefined
-      return toBox(items[i], lineWidths[k], theme, false, override)
-    })
+    const lineBoxes = line.map((i, k) =>
+      toBox(items[i], contentWidth, theme, false, rowOverride(childStyles[i], lineWidths[k])),
+    )
 
     const rowHeight = Math.max(0, ...lineBoxes.map((b) => outerHeight(b)))
     const usedW =
@@ -956,7 +1011,7 @@ function arrangeRowWrapped(items: Item[], contentWidth: number, theme: Theme, st
 }
 
 function arrangeGrid(items: Item[], contentWidth: number, theme: Theme, style: Style) {
-  const cols = Math.max(1, toNum(style.extra.cols as AttrValue) ?? 2)
+  const cols = Math.max(1, maybeNum(style.extra.cols as AttrValue) ?? 2)
   const gap = style.gap
   const cellWidth = (contentWidth - gap * (cols - 1)) / cols
   const { flow, abs } = splitAbs(sortByOrder(items, theme), theme)
@@ -964,7 +1019,7 @@ function arrangeGrid(items: Item[], contentWidth: number, theme: Theme, style: S
   // col=span N lets a child occupy N consecutive cells
   const cells = flow.map((it) => {
     const cs = styleOf(it, theme)
-    const span = Math.max(1, Math.min(cols, Math.floor(toNum(cs.extra.span as AttrValue) ?? 1)))
+    const span = Math.max(1, Math.min(cols, Math.floor(maybeNum(cs.extra.span as AttrValue) ?? 1)))
     const w = cellWidth * span + gap * (span - 1)
     return { box: toBox(it, w, theme, false), span }
   })
@@ -1041,7 +1096,7 @@ function arrangeForm(items: Item[], contentWidth: number, theme: Theme, style: S
  */
 function arrangeSidebar(items: Item[], mainNodes: DocNode[], contentWidth: number, theme: Theme, style: Style) {
   // panel= is the side panel's width; w stays the box's own width like everywhere else
-  const panel = Math.max(0, Math.min(contentWidth, toNum(style.extra.panel as AttrValue) ?? 240))
+  const panel = Math.max(0, Math.min(contentWidth, maybeNum(style.extra.panel as AttrValue) ?? 240))
   const sideContentW = Math.max(0, panel - style.padding.left - style.padding.right)
   const mainContentW = Math.max(0, contentWidth - panel - style.padding.right)
 

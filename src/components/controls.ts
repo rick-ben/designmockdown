@@ -4,9 +4,11 @@
 
 import type { ComponentDef } from './types.ts'
 import type { Theme } from '../core/tokens.ts'
+import type { Style } from '../layout/types.ts'
 import { contentOrigin, circle, drawChrome, drawLines, drawSingle, ellipse, esc, line, rect, textEl } from '../render/primitives.ts'
 import { measureText } from '../layout/measure.ts'
 import { hasIcon, iconSvg } from './icons.ts'
+import { numAttr } from '../layout/units.ts'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
 
@@ -26,6 +28,21 @@ function buttonPalette(variant: string, theme: Theme) {
   }
 }
 
+/**
+ * Stroke for a component whose look comes from its variant palette.
+ *
+ * `ghost` paints a hairline, the other variants paint none. An explicit `border=` / `bw=` in the
+ * source has to win over that default - the attribute table promises they are universal - and
+ * `border=none` has to be able to cancel the hairline, which only the "was it written" flags can
+ * express (a resolved colour of undefined means both "none" and "unset").
+ */
+function variantStroke(s: Style, pal: { border?: string }): { stroke?: string; sw?: number } {
+  const color = s.borderColorSet ? s.borderColor : pal.border
+  if (color === undefined) return {}
+  const width = s.borderWidthSet ? s.borderWidth : 1
+  return width > 0 ? { stroke: color, sw: width } : {}
+}
+
 const BUTTON_SIZES: Record<string, { h: number; font: number; px: number }> = {
   sm: { h: 32, font: 12, px: 12 },
   md: { h: 40, font: 14, px: 16 },
@@ -38,7 +55,7 @@ const button: ComponentDef = {
   intrinsic: (attrs, style, _theme, content) => {
     const size = String(attrs.size ?? 'md')
     const cfg = BUTTON_SIZES[size] ?? BUTTON_SIZES.md
-    const h = Number(attrs.h ?? cfg.h)
+    const h = numAttr(attrs.h, cfg.h)
     const font = style.fontSize
     const iconName = attrs.icon ? String(attrs.icon) : undefined
     const iconW = iconName ? font + 6 : 0
@@ -61,8 +78,7 @@ const button: ComponentDef = {
       rect(b.x, b.y, b.width, b.height, {
         rx: radius,
         fill: pal.bg ?? 'none',
-        stroke: pal.border,
-        sw: pal.border ? 1 : undefined,
+        ...variantStroke(s, pal),
         opacity,
       }),
     )
@@ -104,7 +120,7 @@ const button: ComponentDef = {
 const iconButton: ComponentDef = {
   name: 'icon-button',
   defaults: { w: 40, h: 40, rounded: 'md', variant: 'ghost', icon: 'three-dots' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 40), height: Number(attrs.h ?? 40) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 40), height: numAttr(attrs.h, 40) }),
   render: (b, ctx) => {
     const variant = String(b.style.extra.variant ?? 'ghost')
     const pal = buttonPalette(variant, ctx.theme)
@@ -114,8 +130,7 @@ const iconButton: ComponentDef = {
       rect(b.x, b.y, b.width, b.height, {
         rx: b.style.radius ?? 8,
         fill: pal.bg ?? 'none',
-        stroke: pal.border,
-        sw: pal.border ? 1 : undefined,
+        ...variantStroke(b.style, pal),
       }),
     ]
     if (hasIcon(name)) {
@@ -130,7 +145,7 @@ const iconButton: ComponentDef = {
 const fab: ComponentDef = {
   name: 'fab',
   defaults: { w: 56, h: 56, rounded: 'full', variant: 'primary', icon: 'plus' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 56), height: Number(attrs.h ?? 56) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 56), height: numAttr(attrs.h, 56) }),
   render: (b, ctx) => {
     const pal = buttonPalette(String(b.style.extra.variant ?? 'primary'), ctx.theme)
     const name = String(b.style.extra.icon ?? 'plus')
@@ -151,8 +166,8 @@ const input: ComponentDef = {
   name: 'input',
   // overflow:hidden so append slots wider than the box are cut off at the edge instead of painting
   // outside the input's rounded chrome
-  defaults: { h: 44, p: '0 12', rounded: 'md', bg: 'surface', border: 'border', size: 'md', overflow: 'hidden' },
-  intrinsic: (attrs) => ({ width: 240, height: Number(attrs.h ?? 44) }),
+  defaults: { h: 44, p: '0 12', rounded: 'md', bg: 'surface', size: 'md', overflow: 'hidden' },
+  intrinsic: (attrs) => ({ width: 240, height: numAttr(attrs.h, 44) }),
   handlesChildren: true,
   render: (b, ctx) => {
     const s = b.style
@@ -198,8 +213,8 @@ const input: ComponentDef = {
 
 const textarea: ComponentDef = {
   name: 'textarea',
-  defaults: { h: 96, p: 12, rounded: 'md', bg: 'surface', border: 'border', size: 'md' },
-  intrinsic: (attrs) => ({ width: 280, height: Number(attrs.h ?? 96) }),
+  defaults: { h: 96, p: 12, rounded: 'md', bg: 'surface', size: 'md' },
+  intrinsic: (attrs) => ({ width: 280, height: numAttr(attrs.h, 96) }),
   render: (b, ctx) => {
     const out: string[] = [drawChrome(b)]
     const c = contentOrigin(b)
@@ -216,8 +231,8 @@ const textarea: ComponentDef = {
 
 const select: ComponentDef = {
   name: 'select',
-  defaults: { h: 44, p: '0 12', rounded: 'md', bg: 'surface', border: 'border', size: 'md' },
-  intrinsic: (attrs) => ({ width: 200, height: Number(attrs.h ?? 44) }),
+  defaults: { h: 44, p: '0 12', rounded: 'md', bg: 'surface', size: 'md' },
+  intrinsic: (attrs) => ({ width: 200, height: numAttr(attrs.h, 44) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = [drawChrome(b)]
@@ -236,7 +251,7 @@ const checkbox: ComponentDef = {
   name: 'checkbox',
   defaults: { box: 18, gap: 8 },
   intrinsic: (attrs, style, _theme, content) => {
-    const box = Number(attrs.box ?? 18)
+    const box = numAttr(attrs.box, 18)
     const w = content ? box + 8 + measureText(content, style.fontSize) : box
     return { width: w, height: Math.max(box, style.lineHeight) }
   },
@@ -272,7 +287,7 @@ const radio: ComponentDef = {
   name: 'radio',
   defaults: { box: 18, gap: 8 },
   intrinsic: (attrs, style, _theme, content) => {
-    const box = Number(attrs.box ?? 18)
+    const box = numAttr(attrs.box, 18)
     const w = content ? box + 8 + measureText(content, style.fontSize) : box
     return { width: w, height: Math.max(box, style.lineHeight) }
   },
@@ -296,7 +311,7 @@ const radio: ComponentDef = {
 const switchDef: ComponentDef = {
   name: 'switch',
   defaults: { w: 48, h: 28 },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 48), height: Number(attrs.h ?? 28) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 48), height: numAttr(attrs.h, 28) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const on = b.style.extra.on === true || b.style.extra.checked === true
@@ -314,7 +329,7 @@ const switchDef: ComponentDef = {
 const slider: ComponentDef = {
   name: 'slider',
   defaults: { w: 200, h: 24 },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 200), height: Number(attrs.h ?? 24) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 200), height: numAttr(attrs.h, 24) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const value = Number(b.style.extra.value ?? 50)
@@ -333,7 +348,7 @@ const slider: ComponentDef = {
 const stepper: ComponentDef = {
   name: 'stepper',
   defaults: { h: 32, value: 1 },
-  intrinsic: (attrs) => ({ width: 120, height: Number(attrs.h ?? 32) }),
+  intrinsic: (attrs) => ({ width: 120, height: numAttr(attrs.h, 32) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const value = String(b.style.extra.value ?? 1)
@@ -354,7 +369,7 @@ const stepper: ComponentDef = {
 const search: ComponentDef = {
   name: 'search',
   defaults: { h: 36, p: '0 12', rounded: 'full', bg: 'surface', size: 'sm', ph: 'Search' },
-  intrinsic: (attrs) => ({ width: 260, height: Number(attrs.h ?? 36) }),
+  intrinsic: (attrs) => ({ width: 260, height: numAttr(attrs.h, 36) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = [drawChrome(b)]
@@ -378,7 +393,7 @@ const search: ComponentDef = {
 const segmented: ComponentDef = {
   name: 'segmented',
   defaults: { h: 32, rounded: 'md', bg: 'surface-2', p: 2, options: 'A|B' },
-  intrinsic: (attrs) => ({ width: 200, height: Number(attrs.h ?? 32) }),
+  intrinsic: (attrs) => ({ width: 200, height: numAttr(attrs.h, 32) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const options = String(b.style.extra.options ?? 'A|B').split('|')

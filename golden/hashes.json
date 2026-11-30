@@ -19,19 +19,19 @@
     {
       "file": "examples/dashboard.dm",
       "pages": [
-        "8bd962a8e95c8e8e"
+        "0e32687cdc6d5a85"
       ]
     },
     {
       "file": "examples/data.dm",
       "pages": [
-        "cd2c0c1917771ff3"
+        "aaf6d69ddb7018c8"
       ]
     },
     {
       "file": "examples/layout.dm",
       "pages": [
-        "ff63d7344bdb574f"
+        "d91a9a059bcf0f44"
       ]
     },
     {
@@ -73,7 +73,7 @@
     {
       "file": "examples/recipe/steps.dm",
       "pages": [
-        "b4609b4dd40ae126"
+        "78db495a951d87e7"
       ]
     },
     {

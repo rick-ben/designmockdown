@@ -202,8 +202,8 @@ title: 咖啡商城原型
 | `ml` | 刻度词 / 数字 | 左外边距 |
 | `bg` | 令牌 / 颜色 / 路径 | 背景：令牌名、颜色、图片路径或 `none` |
 | `rounded` | `none` `sm` `md` `lg` `full` | 圆角；`full` 会折算成短边一半，不会变成椭圆 |
-| `bw` | 数字 | 边框宽度 |
-| `border` | 令牌 / 颜色 | 边框颜色 |
+| `bw` | 数字 | 边框宽度；不写时只有自带描边的组件（`@icon-button` 等）会画 |
+| `border` | 令牌 / 颜色 | 边框颜色：`none` 去掉描边；只写颜色时 `@button` / `@icon-button` 按 1px 画 |
 | `shadow` | `none` `sm` `md` `lg` | 阴影层级 |
 | `op` | 数字 | 透明度 0–1 |
 | `size` | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | 字号；也是组件私有尺寸（如图标）唯一的入口，没有第二个 `size` |
@@ -284,12 +284,12 @@ title: 咖啡商城原型
 
 | 组件 | 子 | 内容示例 | 私有属性（默认值 / 取值） |
 | --- | --- | --- | --- |
-| `@scroll` | ✓ | — | h=240 p=12 gap=8 bg=surface rounded:none\|sm\|md\|lg\|full border=border overflow:visible\|hidden |
+| `@scroll` | ✓ | — | h=240 p=12 gap=8 bg=surface rounded:none\|sm\|md\|lg\|full overflow:visible\|hidden |
 | `@stack` | ✓ | — | w=280 h=180 rounded:none\|sm\|md\|lg\|full |
-| `@sidebar` | ✓ | `导航` | panel=240 p=12 gap=4 bg=surface border=border |
+| `@sidebar` | ✓ | `导航` | panel=240 p=12 gap=4 bg=surface |
 | `@form` | ✓ | `表单` | gap=16 |
 | `@tabs` | ✓ | `标签页` | h=40 items=Tab one\|Tab two… active=0 |
-| `@accordion` | ✓ | `折叠面板` | items=Section one\|Sec… open=0 p=12 bg=bg rounded:none\|sm\|md\|lg\|full border=border |
+| `@accordion` | ✓ | `折叠面板` | items=Section one\|Sec… open=0 p=12 bg=bg rounded:none\|sm\|md\|lg\|full |
 
 ### 控件
 
@@ -298,9 +298,9 @@ title: 咖啡商城原型
 | `@button` |  | `按钮` | h=40 p=0 16 rounded:none\|sm\|md\|lg\|full size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl variant:primary\|secondary\|ghost\|danger\|link |
 | `@icon-button` |  | — | w=40 h=40 rounded:none\|sm\|md\|lg\|full variant:primary\|secondary\|ghost\|danger\|link icon=three-dots |
 | `@fab` |  | `＋` | w=56 h=56 rounded:none\|sm\|md\|lg\|full variant:primary\|secondary\|ghost\|danger\|link icon=plus |
-| `@input` |  | `请输入内容` | h=44 p=0 12 rounded:none\|sm\|md\|lg\|full bg=surface border=border size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl overflow:visible\|hidden |
-| `@textarea` |  | `多行文本` | h=96 p=12 rounded:none\|sm\|md\|lg\|full bg=surface border=border size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
-| `@select` |  | `请选择` | h=44 p=0 12 rounded:none\|sm\|md\|lg\|full bg=surface border=border size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
+| `@input` |  | `请输入内容` | h=44 p=0 12 rounded:none\|sm\|md\|lg\|full bg=surface size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl overflow:visible\|hidden |
+| `@textarea` |  | `多行文本` | h=96 p=12 rounded:none\|sm\|md\|lg\|full bg=surface size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
+| `@select` |  | `请选择` | h=44 p=0 12 rounded:none\|sm\|md\|lg\|full bg=surface size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
 | `@checkbox` |  | `同意条款` | box=18 gap=8 |
 | `@radio` |  | `选项一` | box=18 gap=8 |
 | `@switch` |  | `开关` | w=48 h=28 |
@@ -313,11 +313,11 @@ title: 咖啡商城原型
 
 | 组件 | 子 | 内容示例 | 私有属性（默认值 / 取值） |
 | --- | --- | --- | --- |
-| `@navbar` |  | `页面标题` | h=44 p=0 12 bg=bg border=border |
-| `@tabbar` |  | `首页` | h=56 bg=bg border=border items=Home\|Messages\|Me icons=house\|bell\|pers… active=0 |
+| `@navbar` |  | `页面标题` | h=44 p=0 12 bg=bg |
+| `@tabbar` |  | `首页` | h=56 bg=bg items=Home\|Messages\|Me icons=house\|bell\|pers… active=0 |
 | `@breadcrumb` |  | `首页 / 列表` | h=20 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl color=text2 items=Home\|Category\|D… |
 | `@pagination` |  | `‹ 1 2 3 ›` | h=32 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl total=5 current=1 |
-| `@menu` |  | `菜单项` | p=4 bg=bg rounded:none\|sm\|md\|lg\|full border=border items=Option one\|Opti… active=-1 |
+| `@menu` |  | `菜单项` | p=4 bg=bg rounded:none\|sm\|md\|lg\|full items=Option one\|Opti… active=-1 |
 | `@drawer` | ✓ | `抽屉` | w=280 h=400 p=16 bg=bg shadow:none\|sm\|md\|lg |
 | `@steps` |  | `第一步` | h=48 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl items=Step one\|Step t… current=1 |
 
@@ -325,10 +325,10 @@ title: 咖啡商城原型
 
 | 组件 | 子 | 内容示例 | 私有属性（默认值 / 取值） |
 | --- | --- | --- | --- |
-| `@card` | ✓ | `卡片标题` | p=16 bg=bg rounded:none\|sm\|md\|lg\|full border=border gap=12 |
-| `@stat` |  | `1,286` | p=16 bg=surface rounded:none\|sm\|md\|lg\|full border=border gap=4 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
-| `@list` |  | — | bg=bg rounded:none\|sm\|md\|lg\|full border=border items=Item one\|Item t… |
-| `@table` |  | — | bg=bg rounded:none\|sm\|md\|lg\|full border=border size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
+| `@card` | ✓ | `卡片标题` | p=16 bg=bg rounded:none\|sm\|md\|lg\|full gap=12 |
+| `@stat` |  | `1,286` | p=16 bg=surface rounded:none\|sm\|md\|lg\|full gap=4 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
+| `@list` |  | — | bg=bg rounded:none\|sm\|md\|lg\|full items=Item one\|Item t… |
+| `@table` |  | — | bg=bg rounded:none\|sm\|md\|lg\|full size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
 | `@chart-line` |  | — | w=320 h=160 p=12 data=12,18,15,26,22,… labels= color=brand from= |
 | `@chart-bar` |  | — | w=320 h=160 p=12 data=12,18,15,26,22,… labels= color=brand from= |
 | `@chart-pie` |  | — | w=200 h=160 p=12 data=40,30,20,10 labels=A\|B\|C\|D from= |
@@ -337,7 +337,7 @@ title: 咖啡商城原型
 | `@badge` |  | `12` | h=18 p=0 6 rounded:none\|sm\|md\|lg\|full bg=danger color=white size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
 | `@tag` |  | `标签` | h=22 p=0 8 rounded:none\|sm\|md\|lg\|full size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl tone:brand\|success\|warning\|danger\|info\|neutral |
 | `@timeline` |  | `事件` | p=8 items=Event one\|Event… |
-| `@calendar` |  | `日历` | w=280 h=260 p=12 bg=bg rounded:none\|sm\|md\|lg\|full border=border days=31 |
+| `@calendar` |  | `日历` | w=280 h=260 p=12 bg=bg rounded:none\|sm\|md\|lg\|full days=31 |
 
 ### 反馈
 
@@ -347,7 +347,7 @@ title: 咖啡商城原型
 | `@modal` | ✓ | `对话框标题` | w=280 p=20 bg=bg rounded:none\|sm\|md\|lg\|full shadow:none\|sm\|md\|lg gap=12 |
 | `@skeleton` |  | — | w=200 h=14 rounded:none\|sm\|md\|lg\|full bg=surface-2 |
 | `@empty` |  | `暂无数据` | w=200 h=140 gap=8 color=text3 |
-| `@alert` |  | `提示信息` | p=12 14 rounded:none\|sm\|md\|lg\|full gap=10 tone:brand\|success\|warning\|danger\|info\|neutral size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl |
+| `@alert` |  | `提示信息` | p=12 14 rounded:none\|sm\|md\|lg\|full gap=10 tone:brand\|success\|warning\|danger\|info\|neutral size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl min-h=44 |
 | `@loading` |  | `加载中` | h=40 gap=10 size:xs\|sm\|md\|base\|lg\|xl\|xxl\|xxxl color=text2 |
 
 ## 指令

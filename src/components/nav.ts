@@ -6,6 +6,7 @@ import type { ComponentDef } from './types.ts'
 import { circle, contentOrigin, drawChrome, esc, line, rect, textEl } from '../render/primitives.ts'
 import { measureText } from '../layout/measure.ts'
 import { hasIcon, iconSvg } from './icons.ts'
+import { numAttr } from '../layout/units.ts'
 
 function splitList(v: unknown, fallback: string[]): string[] {
   if (v === undefined || v === true) return fallback
@@ -14,8 +15,8 @@ function splitList(v: unknown, fallback: string[]): string[] {
 
 const navbar: ComponentDef = {
   name: 'navbar',
-  defaults: { h: 44, p: '0 12', bg: 'bg', border: 'border' },
-  intrinsic: (attrs) => ({ width: 320, height: Number(attrs.h ?? 44) }),
+  defaults: { h: 44, p: '0 12', bg: 'bg' },
+  intrinsic: (attrs) => ({ width: 320, height: numAttr(attrs.h, 44) }),
   handlesChildren: true,
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -50,8 +51,8 @@ const navbar: ComponentDef = {
 
 const tabbar: ComponentDef = {
   name: 'tabbar',
-  defaults: { h: 56, bg: 'bg', border: 'border', items: 'Home|Messages|Me', icons: 'house|bell|person', active: 0 },
-  intrinsic: (attrs) => ({ width: 320, height: Number(attrs.h ?? 56) }),
+  defaults: { h: 56, bg: 'bg', items: 'Home|Messages|Me', icons: 'house|bell|person', active: 0 },
+  intrinsic: (attrs) => ({ width: 320, height: numAttr(attrs.h, 56) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const items = splitList(b.style.extra.items, ['Home', 'Messages', 'Me'])
@@ -119,7 +120,7 @@ const breadcrumb: ComponentDef = {
 const pagination: ComponentDef = {
   name: 'pagination',
   defaults: { h: 32, size: 'sm', total: 5, current: 1 },
-  intrinsic: (attrs) => ({ width: 240, height: Number(attrs.h ?? 32) }),
+  intrinsic: (attrs) => ({ width: 240, height: numAttr(attrs.h, 32) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const total = Math.max(1, Number(b.style.extra.total ?? 5))
@@ -154,7 +155,7 @@ const pagination: ComponentDef = {
 
 const menu: ComponentDef = {
   name: 'menu',
-  defaults: { p: 4, bg: 'bg', rounded: 'md', border: 'border', items: 'Option one|Option two|Option three', active: -1 },
+  defaults: { p: 4, bg: 'bg', rounded: 'md', items: 'Option one|Option two|Option three', active: -1 },
   intrinsic: (attrs) => ({ width: 200, height: 40 * splitList(attrs.items, ['Option']).length + 8 }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -189,14 +190,14 @@ const menu: ComponentDef = {
 const drawer: ComponentDef = {
   name: 'drawer',
   defaults: { w: 280, h: 400, p: 16, bg: 'bg', shadow: 'lg' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 280), height: Number(attrs.h ?? 400) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 280), height: numAttr(attrs.h, 400) }),
   render: (b) => drawChrome(b),
 }
 
 const steps: ComponentDef = {
   name: 'steps',
   defaults: { h: 48, size: 'sm', items: 'Step one|Step two|Step three', current: 1 },
-  intrinsic: (attrs) => ({ width: 320, height: Number(attrs.h ?? 48) }),
+  intrinsic: (attrs) => ({ width: 320, height: numAttr(attrs.h, 48) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const items = splitList(b.style.extra.items, ['Step one', 'Step two'])

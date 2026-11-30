@@ -88,8 +88,8 @@ export const STYLE_ATTR_DOCS: AttrDoc[] = [
   // Appearance
   { key: 'bg', doc: '背景：令牌名、颜色、图片路径或 `none`', hint: '令牌 / 颜色 / 路径' },
   { key: 'rounded', doc: '圆角；`full` 会折算成短边一半，不会变成椭圆', values: 'enum' },
-  { key: 'bw', doc: '边框宽度', hint: '数字' },
-  { key: 'border', doc: '边框颜色', hint: '令牌 / 颜色' },
+  { key: 'bw', doc: '边框宽度；不写时只有自带描边的组件（`@icon-button` 等）会画', hint: '数字' },
+  { key: 'border', doc: '边框颜色：`none` 去掉描边；只写颜色时 `@button` / `@icon-button` 按 1px 画', hint: '令牌 / 颜色' },
   { key: 'shadow', doc: '阴影层级', values: 'enum' },
   { key: 'op', doc: '透明度 0–1', hint: '数字' },
 
