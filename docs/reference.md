@@ -45,8 +45,8 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `ml` | 刻度词 / 数字 | 左外边距 |
 | `bg` | 令牌 / 颜色 / 路径 | 背景：令牌名、颜色、图片路径或 `none` |
 | `rounded` | `none` `sm` `md` `lg` `full` | 圆角；`full` 会折算成短边一半，不会变成椭圆 |
-| `bw` | 数字 | 边框宽度 |
-| `border` | 令牌 / 颜色 | 边框颜色 |
+| `bw` | 数字 | 边框宽度；不写时只有自带描边的组件（`@icon-button` 等）会画 |
+| `border` | 令牌 / 颜色 | 边框颜色：`none` 去掉描边；只写颜色时 `@button` / `@icon-button` 按 1px 画 |
 | `shadow` | `none` `sm` `md` `lg` | 阴影层级 |
 | `op` | 数字 | 透明度 0–1 |
 | `size` | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | 字号；也是组件私有尺寸（如图标）唯一的入口，没有第二个 `size` |
@@ -342,7 +342,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `gap` | 数字 | — | `8` |
 | `bg` | 文本 | — | `surface` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
-| `border` | 文本 | — | `border` |
 | `overflow` | 枚举 | `visible` `hidden` | `hidden` |
 
 ```designmockdown
@@ -372,7 +371,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `12` |
 | `gap` | 数字 | — | `4` |
 | `bg` | 文本 | — | `surface` |
-| `border` | 文本 | — | `border` |
 
 ```designmockdown
 @sidebar {h=96}
@@ -414,7 +412,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `12` |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
-| `border` | 文本 | — | `border` |
 
 ```designmockdown
 @accordion 折叠面板
@@ -472,7 +469,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 文本 | — | `0 12` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
 | `bg` | 文本 | — | `surface` |
-| `border` | 文本 | — | `border` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `md` |
 | `overflow` | 枚举 | `visible` `hidden` | `hidden` |
 
@@ -490,7 +486,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `12` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
 | `bg` | 文本 | — | `surface` |
-| `border` | 文本 | — | `border` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `md` |
 
 ```designmockdown
@@ -505,7 +500,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 文本 | — | `0 12` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
 | `bg` | 文本 | — | `surface` |
-| `border` | 文本 | — | `border` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `md` |
 
 ```designmockdown
@@ -605,7 +599,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `h` | 数字 | — | `44` |
 | `p` | 文本 | — | `0 12` |
 | `bg` | 文本 | — | `bg` |
-| `border` | 文本 | — | `border` |
 
 ```designmockdown
 @navbar 页面标题
@@ -617,7 +610,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | --- | --- | --- | --- |
 | `h` | 数字 | — | `56` |
 | `bg` | 文本 | — | `bg` |
-| `border` | 文本 | — | `border` |
 | `items` | 文本 | — | `Home\|Messages\|Me` |
 | `icons` | 文本 | — | `house\|bell\|person` |
 | `active` | 数字 | — | `0` |
@@ -659,7 +651,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `4` |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `md` |
-| `border` | 文本 | — | `border` |
 | `items` | 文本 | — | `Option one\|Option two\|Option three` |
 | `active` | 数字 | — | `-1` |
 
@@ -704,7 +695,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `16` |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `lg` |
-| `border` | 文本 | — | `border` |
 | `gap` | 数字 | — | `12` |
 
 ```designmockdown
@@ -719,7 +709,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `16` |
 | `bg` | 文本 | — | `surface` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `lg` |
-| `border` | 文本 | — | `border` |
 | `gap` | 数字 | — | `4` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `xxl` |
 
@@ -733,7 +722,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | --- | --- | --- | --- |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `lg` |
-| `border` | 文本 | — | `border` |
 | `items` | 文本 | — | `Item one\|Item two\|Item three` |
 
 ```designmockdown
@@ -746,7 +734,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | --- | --- | --- | --- |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `lg` |
-| `border` | 文本 | — | `border` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `sm` |
 
 用 `{id=名字}` 命名（行尾 `#名字` 会被当成内容）；图表可以用 `from=#名字` 引用，`{hidden}` 后仍可引用。
@@ -882,7 +869,6 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `p` | 数字 | — | `12` |
 | `bg` | 文本 | — | `bg` |
 | `rounded` | 枚举 | `none` `sm` `md` `lg` `full` | `lg` |
-| `border` | 文本 | — | `border` |
 | `days` | 数字 | — | `31` |
 
 ```designmockdown
@@ -957,6 +943,7 @@ irVersion: 1 · 组件 57 个 · 图标 2078 个
 | `gap` | 数字 | — | `10` |
 | `tone` | 枚举 | `brand` `success` `warning` `danger` `info` `neutral` | `info` |
 | `size` | 枚举 | `xs` `sm` `md` `base` `lg` `xl` `xxl` `xxxl` | `sm` |
+| `min-h` | 数字 | — | `44` |
 
 ```designmockdown
 @alert 提示信息

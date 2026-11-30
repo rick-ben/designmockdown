@@ -76,7 +76,7 @@ test('@tabs underlines the active item', () => {
 
 test('@accordion gives the open item a taller row', () => {
   const b = layout(`${HEAD}@accordion {items=第一节|第二节, open=0, w=full}`).children[0]
-  // intrinsic is the content height (44 collapsed + 76 expanded); the engine adds the 12px padding
+  // intrinsic is the border box: the rows (44 + 76) plus the component's own 12px padding
   assert.equal(b.height, 44 + 76 + 24, 'one collapsed row plus one expanded row plus padding')
   const svg = render(`${HEAD}@accordion {items=第一节|第二节, open=0, w=full}`)
   assert.ok(svg.includes('第一节'))

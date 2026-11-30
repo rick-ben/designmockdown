@@ -8,6 +8,7 @@ import { measureText } from '../layout/measure.ts'
 import { iconSvg } from './icons.ts'
 import type { ComponentNode } from '../core/ast.ts'
 import type { LayoutBox } from '../layout/types.ts'
+import { numAttr } from '../layout/units.ts'
 
 function nums(v: unknown, fallback: number[]): number[] {
   if (v === undefined || v === true) return fallback
@@ -33,7 +34,9 @@ function fmtTick(v: number): string {
 
 const card: ComponentDef = {
   name: 'card',
-  defaults: { p: 16, bg: 'bg', rounded: 'lg', border: 'border', gap: 12 },
+  // No `border` default: the stroke is only painted when `bw` is set too, so declaring a colour
+  // here advertised a border that never rendered. Write `border=…, bw=1` to draw one.
+  defaults: { p: 16, bg: 'bg', rounded: 'lg', gap: 12 },
   textAsChild: true,
   render: (b) => drawChrome(b),
 }
@@ -41,7 +44,7 @@ const card: ComponentDef = {
 const stat: ComponentDef = {
   name: 'stat',
   // surface, not bg: a stat that matches the page background reads as loose text, not as a card
-  defaults: { p: 16, bg: 'surface', rounded: 'lg', border: 'border', gap: 4, size: 'xxl' },
+  defaults: { p: 16, bg: 'surface', rounded: 'lg', gap: 4, size: 'xxl' },
   intrinsic: () => ({ width: 160, height: 96 }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -69,7 +72,7 @@ const stat: ComponentDef = {
 
 const list: ComponentDef = {
   name: 'list',
-  defaults: { bg: 'bg', rounded: 'lg', border: 'border', items: 'Item one|Item two|Item three' },
+  defaults: { bg: 'bg', rounded: 'lg', items: 'Item one|Item two|Item three' },
   intrinsic: (attrs) => {
     const n = labels(attrs.items, ['Item']).length
     return { width: 320, height: n * 52 }
@@ -97,7 +100,7 @@ const list: ComponentDef = {
 
 const table: ComponentDef = {
   name: 'table',
-  defaults: { bg: 'bg', rounded: 'lg', border: 'border', size: 'sm' },
+  defaults: { bg: 'bg', rounded: 'lg', size: 'sm' },
   intrinsic: (_attrs, style) => {
     // Row data is injected by the engine into style.extra.rows (the AST's node.rows is not an attribute)
     const rows = (style.extra.rows as unknown as string[][] | undefined) ?? []
@@ -198,7 +201,7 @@ const chartLine: ComponentDef = {
   defaults: { w: 320, h: 160, p: 12, data: '12,18,15,26,22,34,30,42', labels: '', color: 'brand', from: '' },
   intrinsic: (attrs) => {
     const hasLabels = attrs.labels !== undefined && String(attrs.labels).length > 0
-    return { width: Number(attrs.w ?? 320), height: Number(attrs.h ?? 160) + (hasLabels ? 22 : 0) }
+    return { width: numAttr(attrs.w, 320), height: numAttr(attrs.h, 160) + (hasLabels ? 22 : 0) }
   },
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -253,7 +256,7 @@ const chartBar: ComponentDef = {
   defaults: { w: 320, h: 160, p: 12, data: '12,18,15,26,22,34', labels: '', color: 'brand', from: '' },
   intrinsic: (attrs) => {
     const hasLabels = attrs.labels !== undefined && String(attrs.labels).length > 0
-    return { width: Number(attrs.w ?? 320), height: Number(attrs.h ?? 160) + (hasLabels ? 22 : 0) }
+    return { width: numAttr(attrs.w, 320), height: numAttr(attrs.h, 160) + (hasLabels ? 22 : 0) }
   },
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -298,7 +301,7 @@ const chartBar: ComponentDef = {
 const chartPie: ComponentDef = {
   name: 'chart-pie',
   defaults: { w: 200, h: 160, p: 12, data: '40,30,20,10', labels: 'A|B|C|D', from: '' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 200), height: Number(attrs.h ?? 160) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 200), height: numAttr(attrs.h, 160) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const { labels: labs, series } = chartInput(b, t as unknown as Record<string, string>, [40, 30, 20, 10])
@@ -346,7 +349,7 @@ const chartPie: ComponentDef = {
 const progress: ComponentDef = {
   name: 'progress',
   defaults: { w: 240, h: 8, rounded: 'full', value: 60, color: 'brand' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 240), height: Number(attrs.h ?? 8) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 240), height: numAttr(attrs.h, 8) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const pct = Math.max(0, Math.min(100, Number(b.style.extra.value ?? 60))) / 100
@@ -361,7 +364,7 @@ const progress: ComponentDef = {
 const avatar: ComponentDef = {
   name: 'avatar',
   defaults: { w: 40, h: 40, rounded: 'full', bg: 'brand-soft', color: 'brand' },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 40), height: Number(attrs.h ?? 40) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 40), height: numAttr(attrs.h, 40) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = [drawChrome(b)]
@@ -391,7 +394,7 @@ const badge: ComponentDef = {
   defaults: { h: 18, p: '0 6', rounded: 'full', bg: 'danger', color: 'white', size: 'xs' },
   intrinsic: (attrs, style, _theme, content) => ({
     width: measureText(content || '0', style.fontSize, 600) + 12,
-    height: Number(attrs.h ?? 18),
+    height: numAttr(attrs.h, 18),
   }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -425,7 +428,7 @@ const tag: ComponentDef = {
   defaults: { h: 22, p: '0 8', rounded: 'sm', size: 'xs', tone: 'neutral' },
   intrinsic: (attrs, style, _theme, content) => ({
     width: measureText(content, style.fontSize, 500) + 16,
-    height: Number(attrs.h ?? 22),
+    height: numAttr(attrs.h, 22),
   }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -448,9 +451,11 @@ const tag: ComponentDef = {
 const timeline: ComponentDef = {
   name: 'timeline',
   defaults: { p: 8, items: 'Event one|Event two|Event three' },
-  intrinsic: (attrs) => {
+  // Rows are the content; the padding belongs to the intrinsic (border box) height, or the
+  // engine would have to guess it back.
+  intrinsic: (attrs, style) => {
     const n = labels(attrs.items, ['Event']).length
-    return { width: 280, height: n * 56 }
+    return { width: 280, height: n * 56 + style.padding.top + style.padding.bottom }
   },
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -478,8 +483,8 @@ const timeline: ComponentDef = {
 
 const calendar: ComponentDef = {
   name: 'calendar',
-  defaults: { w: 280, h: 260, p: 12, bg: 'bg', rounded: 'lg', border: 'border', days: 31 },
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 280), height: Number(attrs.h ?? 260) }),
+  defaults: { w: 280, h: 260, p: 12, bg: 'bg', rounded: 'lg', days: 31 },
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 280), height: numAttr(attrs.h, 260) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = [drawChrome(b)]

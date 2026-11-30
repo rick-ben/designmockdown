@@ -8,6 +8,7 @@
 import type { ComponentDef } from './types.ts'
 import { contentOrigin, drawChrome, line, rect, textEl } from '../render/primitives.ts'
 import { measureText } from '../layout/measure.ts'
+import { numAttr } from '../layout/units.ts'
 import { iconSvg } from './icons.ts'
 
 function splitList(v: unknown, fallback: string[]): string[] {
@@ -28,7 +29,7 @@ const tabs: ComponentDef = {
   intrinsic: (attrs, style) => {
     const items = splitList(attrs.items, ['Tab'])
     const w = items.reduce((a, s) => a + measureText(s, style.fontSize), 0) + TAB_GAP * Math.max(0, items.length - 1)
-    return { width: w, height: Number(attrs.h ?? 40) }
+    return { width: w, height: numAttr(attrs.h, 40) }
   },
   render: (b, ctx) => {
     const t = ctx.theme.tokens
@@ -70,12 +71,14 @@ const ACCORDION_EXPANDED_H = 76
  */
 const accordion: ComponentDef = {
   name: 'accordion',
-  defaults: { items: 'Section one|Section two|Section three', open: 0, p: 12, bg: 'bg', rounded: 'md', border: 'border' },
-  intrinsic: (attrs) => {
+  defaults: { items: 'Section one|Section two|Section three', open: 0, p: 12, bg: 'bg', rounded: 'md' },
+  // Intrinsic size is the border box: the rows are the content, so the padding is added here
+  // (the engine no longer pads a component that sizes itself).
+  intrinsic: (attrs, style) => {
     const n = splitList(attrs.items, ['Section']).length
-    const open = Number(attrs.open ?? 0)
+    const open = numAttr(attrs.open, 0)
     const h = n * ACCORDION_COLLAPSED_H + (open >= 0 && open < n ? ACCORDION_EXPANDED_H - ACCORDION_COLLAPSED_H : 0)
-    return { width: 320, height: h }
+    return { width: 320, height: h + style.padding.top + style.padding.bottom }
   },
   render: (b, ctx) => {
     const t = ctx.theme.tokens

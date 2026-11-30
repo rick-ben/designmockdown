@@ -64,6 +64,15 @@ export interface Style {
   radius?: number
   borderWidth: number
   borderColor?: string
+  /**
+   * The source actually wrote `border` / `bw`.
+   *
+   * A resolved `borderColor` is undefined both when the author wrote `border=none` and when they
+   * wrote nothing, so components that paint their own stroke (button's ghost variant) cannot tell
+   * "cancel it" from "leave it alone" without these flags.
+   */
+  borderColorSet?: boolean
+  borderWidthSet?: boolean
   color?: string
   fontSize: number
   fontWeight: number

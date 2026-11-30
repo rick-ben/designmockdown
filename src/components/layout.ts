@@ -8,6 +8,7 @@
 
 import type { ComponentDef } from './types.ts'
 import { contentOrigin, drawChrome, line, rect, textEl } from '../render/primitives.ts'
+import { numAttr } from '../layout/units.ts'
 
 /**
  * @scroll: a fixed-height viewport that clips its content and hints at a scrollbar.
@@ -16,9 +17,9 @@ import { contentOrigin, drawChrome, line, rect, textEl } from '../render/primiti
  */
 const scroll: ComponentDef = {
   name: 'scroll',
-  defaults: { h: 240, p: 12, gap: 8, bg: 'surface', rounded: 'md', border: 'border', overflow: 'hidden' },
+  defaults: { h: 240, p: 12, gap: 8, bg: 'surface', rounded: 'md', overflow: 'hidden' },
   textAsChild: true,
-  intrinsic: (attrs) => ({ width: 280, height: Number(attrs.h ?? 240) }),
+  intrinsic: (attrs) => ({ width: 280, height: numAttr(attrs.h, 240) }),
   render: (b, ctx) => {
     const t = ctx.theme.tokens
     const out: string[] = [drawChrome(b)]
@@ -36,7 +37,7 @@ const stack: ComponentDef = {
   name: 'stack',
   defaults: { w: 280, h: 180, rounded: 'md' },
   textAsChild: true,
-  intrinsic: (attrs) => ({ width: Number(attrs.w ?? 280), height: Number(attrs.h ?? 180) }),
+  intrinsic: (attrs) => ({ width: numAttr(attrs.w, 280), height: numAttr(attrs.h, 180) }),
   render: (b) => drawChrome(b),
 }
 
@@ -47,7 +48,7 @@ const stack: ComponentDef = {
  */
 const sidebar: ComponentDef = {
   name: 'sidebar',
-  defaults: { panel: 240, p: 12, gap: 4, bg: 'surface', border: 'border' },
+  defaults: { panel: 240, p: 12, gap: 4, bg: 'surface' },
   textAsChild: true,
   intrinsic: () => ({ width: 480, height: 320 }),
   render: (b, ctx) => {
